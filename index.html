@@ -1,189 +1,1687 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
-<meta charset="UTF-8">
-<title>Résultats de conduite - Mme Loubna</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;}
-body,html{width:100%;height:100%;font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;background:#f0f2f5;display:flex;justify-content:center;align-items:center;}
-.container{background:#fff;padding:30px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.2);text-align:center;max-width:800px;width:90%;transition:all 0.3s;}
-input[type=text],input[type=password]{width:90%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;font-size:1em;transition:0.3s;}
-input[type=text]:focus,input[type=password]:focus{border-color:#3498db;outline:none;}
-button{padding:12px 20px;margin:10px;font-size:1em;border:none;border-radius:8px;background:#3498db;color:#fff;cursor:pointer;transition:0.3s;}
-button:hover{background:#2980b9;}
-button.logout{background:#e74c3c;}
-button.logout:hover{background:#c0392b;}
-.error{color:red;margin-top:10px;}
-.weather{font-size:0.85em;color:#555;margin-top:15px;}
-.weather span{display:block;}
-#loader{display:none;text-align:center;margin-top:20px;}
-#loader .dot{display:inline-block;width:12px;height:12px;margin:4px;background:#3498db;border-radius:50%;animation: blink 1.4s infinite both;}
-#loader .dot:nth-child(2){animation-delay:0.2s;}
-#loader .dot:nth-child(3){animation-delay:0.4s;}
-@keyframes blink{0%,80%,100%{opacity:0;}40%{opacity:1;}}
-#menuButtons{display:none;} 
-#menuButtons button{width:80%;max-width:300px;} 
-#candidatureScreen,#newCandidature{display:none;}
-h1{margin-bottom:20px;color:#2c3e50;}
-h2{margin-top:20px;margin-bottom:10px;color:#34495e;}
-p{margin:10px 0;font-size:1.1em;line-height:1.5em;color:#555;}
-/* Responsive */
-@media(max-width:600px){.container{padding:20px;}button{width:100%;}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportMaroc — Couverture Sportive Complete</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-surface: #111827;
+            --bg-surface-elevated: #1f293d;
+            --accent: #10b981;
+            --accent-twitter: #1d9bf0;
+            --accent-instagram: #e1306c;
+            --accent-tiktok: #00f2fe;
+            --accent-facebook: #1877f2;
+            --accent-danger: #ef4444;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(255, 255, 255, 0.16);
+            --header-bg: rgba(17, 24, 39, 0.85);
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #f1f5f9;
+            --accent: #059669;
+            --accent-twitter: #1d9bf0;
+            --accent-instagram: #e1306c;
+            --accent-tiktok: #000000;
+            --accent-facebook: #1877f2;
+            --accent-danger: #dc2626;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-subtle: rgba(0, 0, 0, 0.08);
+            --border-highlight: rgba(0, 0, 0, 0.16);
+            --header-bg: rgba(255, 255, 255, 0.85);
+        }
+
+        [dir="rtl"] {
+            --font-family: 'Noto Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(at 50% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 70%),
+                radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.3) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-base);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.2s ease, visibility 0.2s;
+        }
+
+        #page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid var(--border-subtle);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 1.25rem;
+        }
+
+        .loader-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .logo i {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 450px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input-wrapper i.search-icon {
+            position: absolute;
+            left: 0.85rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            pointer-events: none;
+        }
+
+        [dir="rtl"] .search-input-wrapper i.search-icon {
+            left: auto;
+            right: 0.85rem;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 0.5rem 2.25rem 0.5rem 2.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.8125rem;
+            outline: none;
+            transition: all 0.15s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 0.75rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            display: none;
+        }
+
+        [dir="rtl"] .search-clear-btn {
+            right: auto;
+            left: 0.75rem;
+        }
+
+        .search-results-dropdown {
+            position: absolute;
+            top: calc(100% + 0.5rem);
+            left: 0;
+            right: 0;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-highlight);
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+        }
+
+        .search-results-dropdown.active {
+            display: block;
+        }
+
+        .search-category {
+            padding: 0.5rem 0.85rem;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            background: var(--bg-surface-elevated);
+            border-bottom: 1px solid var(--border-subtle);
+            letter-spacing: 0.05em;
+        }
+
+        .search-item {
+            padding: 0.65rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.8125rem;
+            transition: background 0.1s ease;
+        }
+
+        .search-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-item:hover, .search-item.selected {
+            background: var(--bg-surface-elevated);
+        }
+
+        .search-item-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-base);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: var(--accent);
+        }
+
+        .search-item-info {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .search-item-title {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-item-sub {
+            font-size: 0.71875rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .control-btn {
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.15s ease;
+        }
+
+        .control-btn:hover {
+            border-color: var(--border-highlight);
+            background: var(--bg-surface);
+        }
+
+        .competition-bar {
+            background: var(--bg-surface);
+            padding: 0.75rem 2rem;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--border-subtle);
+            scrollbar-width: none;
+        }
+
+        .competition-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .comp-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .comp-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-surface-elevated);
+        }
+
+        .comp-btn.active {
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border-color: var(--border-highlight);
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        .section-block {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .section-title i {
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-danger);
+            background: rgba(239, 68, 68, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .live-dot {
+            height: 6px;
+            width: 6px;
+            background-color: var(--accent-danger);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .btn-view-all {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+
+        .btn-view-all:hover {
+            color: var(--text-primary);
+        }
+
+        /* --- Carrousel Horizontal Multi-Plateformes --- */
+        .carousel-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-highlight);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: all 0.2s ease;
+        }
+
+        .carousel-btn:hover {
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+        }
+
+        .carousel-btn.left { left: -18px; }
+        .carousel-btn.right { right: -18px; }
+
+        [dir="rtl"] .carousel-btn.left { left: auto; right: -18px; }
+        [dir="rtl"] .carousel-btn.right { right: auto; left: -18px; }
+
+        .posts-carousel-container {
+            display: flex;
+            gap: 1.25rem;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 0.5rem 0.25rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-highlight) transparent;
+            width: 100%;
+            scroll-snap-type: x mandatory;
+        }
+
+        .posts-carousel-container::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .posts-carousel-container::-webkit-scrollbar-thumb {
+            background: var(--border-highlight);
+            border-radius: 4px;
+        }
+
+        .post-card {
+            flex: 0 0 310px;
+            scroll-snap-align: start;
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .post-card:hover {
+            border-color: var(--border-highlight);
+            transform: translateY(-2px);
+        }
+
+        .post-header {
+            padding: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .post-author-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .post-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .post-author-info {
+            display: flex;
+            flex-direction: column;
+            max-width: 180px;
+        }
+
+        .post-author-name {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .verified-badge {
+            color: var(--accent-twitter);
+            font-size: 0.75rem;
+        }
+
+        .post-handle {
+            font-size: 0.71875rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .post-platform-icon {
+            font-size: 1.1rem;
+        }
+
+        .post-platform-icon.instagram { color: var(--accent-instagram); }
+        .post-platform-icon.tiktok { color: var(--accent-tiktok); }
+        .post-platform-icon.facebook { color: var(--accent-facebook); }
+        .post-platform-icon.twitter { color: var(--accent-twitter); }
+
+        .post-body {
+            padding: 1rem;
+            font-size: 0.8125rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .post-actions {
+            padding: 0.65rem 1rem;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .post-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            text-decoration: none;
+            transition: color 0.15s ease;
+        }
+
+        .post-action-btn:hover {
+            color: var(--accent);
+        }
+
+        .match-grid, .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .match-card {
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .match-date {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: center;
+        }
+
+        .match-teams {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .team {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .team.right {
+            text-align: right;
+        }
+
+        [dir="rtl"] .team.right {
+            text-align: left;
+        }
+
+        [dir="rtl"] .team:not(.right) {
+            text-align: right;
+        }
+
+        .score-box {
+            background: var(--bg-surface-elevated);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 0.8125rem;
+            color: var(--accent);
+            border: 1px solid var(--border-subtle);
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+        }
+
+        .news-card {
+            background: var(--bg-base);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .news-card:hover {
+            border-color: var(--border-highlight);
+            background-color: var(--bg-surface);
+        }
+
+        .news-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--text-primary);
+        }
+
+        .news-source {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 1rem;
+        }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8125rem;
+        }
+
+        .standings-table th {
+            text-align: left;
+            padding: 0.75rem 0.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-subtle);
+            text-transform: uppercase;
+            font-size: 0.6875rem;
+            letter-spacing: 0.05em;
+        }
+
+        [dir="rtl"] .standings-table th {
+            text-align: right;
+        }
+
+        .standings-table td {
+            padding: 0.875rem 0.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+        }
+
+        .standings-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-msg {
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            padding: 1rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Modal des détails */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-highlight);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            transform: translateY(20px);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: translateY(0);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--bg-surface-elevated);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            z-index: 10;
+        }
+
+        [dir="rtl"] .modal-close-btn {
+            right: auto;
+            left: 1rem;
+        }
+
+        .modal-header-hero {
+            padding: 2rem 1.5rem 1.5rem;
+            background: var(--bg-surface-elevated);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .modal-hero-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: var(--radius-md);
+            background: var(--bg-base);
+            padding: 0.25rem;
+        }
+
+        .modal-hero-details h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .modal-hero-details p {
+            font-size: 0.8125rem;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .modal-body-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .stats-grid-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .stat-box-card {
+            background: var(--bg-base);
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stat-box-card .label {
+            font-size: 0.6875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-box-card .value {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-desc-text {
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            background: var(--bg-base);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+        }
+
+        @media (max-width: 640px) {
+            .post-card {
+                flex: 0 0 260px;
+            }
+            .carousel-btn {
+                display: none;
+            }
+        }
+
+        footer {
+            margin-top: auto;
+            background: var(--bg-surface);
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+        }
+    </style>
 </head>
-<body oncontextmenu="return false">
+<body>
 
-<!-- LOGIN -->
-<div class="container" id="loginBox">
-<h1>Connexion Espace Élève</h1>
-<input type="text" id="username" placeholder="Identifiant">
-<input type="password" id="password" placeholder="Mot de passe">
-<button onclick="login()">Se connecter</button>
-<p class="error" id="error"></p>
-<div class="weather">
-<span id="localTime">Heure : --:--</span>
-<span id="localWeather">Météo Casablanca : 8°C, Partiellement nuageux</span>
-<span style="font-size:0.8em;color:#777;">(valeurs indicatives)</span>
-</div>
-</div>
+    <div id="page-loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text" id="loader-text-val">Chargement des données</div>
+    </div>
 
-<!-- LOADER -->
-<div id="loader">
-<div class="dot"></div><div class="dot"></div><div class="dot"></div>
-</div>
+    <!-- Modale interactive -->
+    <div id="detail-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal-card">
+            <button class="modal-close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div id="modal-content-area"></div>
+        </div>
+    </div>
 
-<!-- MENU 4 BOUTONS -->
-<div class="container" id="menuButtons">
-<h1>Espace Élève</h1>
-<button onclick="showCandidature()">Mes candidatures</button>
-<button onclick="downloadResultPDF()">Voir résultat</button>
-<button onclick="showNewCandidature()">Nouvelle candidature</button>
-<button class="logout" onclick="logout()">Déconnexion</button>
-</div>
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-bolt"></i>
+            <span>SportMaroc</span>
+        </div>
 
-<!-- MES CANDIDATURES -->
-<div class="container" id="candidatureScreen">
-<h1>Mes candidatures</h1>
-<p>Examen de conduite inscrit le 7 février 2026</p>
-<button onclick="backToMenu()">Retour</button>
-</div>
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="smart-search-input" class="search-input" placeholder="Rechercher équipes, joueurs, clubs..." autocomplete="off">
+                <button id="search-clear-btn" class="search-clear-btn" onclick="clearSearch()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="search-dropdown" class="search-results-dropdown"></div>
+        </div>
 
-<!-- NOUVELLE CANDIDATURE -->
-<div class="container" id="newCandidature">
-<h1>Nouvelle candidature</h1>
-<p>Le délai pour créer une nouvelle candidature est passé.</p>
-<button onclick="backToMenu()">Retour</button>
-</div>
+        <div class="header-controls">
+            <button class="control-btn" id="theme-btn" onclick="toggleTheme()">
+                <i class="fa-solid fa-moon"></i> <span id="theme-btn-text">Sombre</span>
+            </button>
+            <button class="control-btn" id="lang-btn" onclick="toggleLanguage()">
+                <i class="fa-solid fa-globe"></i> <span id="lang-btn-text">العربية</span>
+            </button>
+        </div>
+    </header>
 
-<script>
-// Heure Casablanca
-function updateTime(){
-    const now=new Date().toLocaleTimeString("fr-FR",{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Casablanca'});
-    document.getElementById("localTime").innerText="Heure : "+now;
-}
-setInterval(updateTime,1000);updateTime();
+    <nav class="competition-bar">
+        <button class="comp-btn active" data-league="4998" data-q-fr="botola" data-q-ar="البطولة الوطنية الاحترافية" onclick="selectLeague('4998', this)">Botola Pro</button>
+        <button class="comp-btn" data-league="4334" data-q-fr="Ligue 1" data-q-ar="الدوري الفرنسي" onclick="selectLeague('4334', this)">Ligue 1</button>
+        <button class="comp-btn" data-league="4335" data-q-fr="LaLiga" data-q-ar="الدوري الإسباني" onclick="selectLeague('4335', this)">LaLiga</button>
+        <button class="comp-btn" data-league="4480" data-q-fr="UEFA Champions League" data-q-ar="دوري أبطال أوروبا" onclick="selectLeague('4480', this)">UEFA Champions League</button>
+        <button class="comp-btn" data-league="4429" data-q-fr="Coupe du Monde" data-q-ar="كأس العالم" onclick="selectLeague('4429', this)">Coupe du Monde</button>
+    </nav>
 
-// LOGIN
-function login(){
-    const user=document.getElementById("username").value.trim();
-    const pass=document.getElementById("password").value.trim();
-    const errorElem=document.getElementById("error");
+    <div class="container">
 
-    if(user==="bloubna" && pass==="Loubn@.BN"){
-        document.getElementById("loginBox").style.display="none";
-        document.getElementById("loader").style.display="block";
-        setTimeout(()=>{
-            document.getElementById("loader").style.display="none";
-            document.getElementById("menuButtons").style.display="block";
-        },Math.random()*500+1000);
-    }else{
-        errorElem.innerText="Identifiant ou mot de passe incorrect";
-    }
-}
+        <!-- 1. Section Fil de Posts Multi-Réseaux Défilable (Placée en premier) -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fa-solid fa-share-nodes"></i> <span id="txt-posts-title">Posts & Flux Réseaux (Insta, TikTok, FB, X)</span></h2>
+            </div>
+            <div class="carousel-wrapper">
+                <button class="carousel-btn left" onclick="scrollCarousel(-300)"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="posts-carousel-container" id="posts-list"></div>
+                <button class="carousel-btn right" onclick="scrollCarousel(300)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </section>
 
-// MENU FUNCTIONS
-function backToMenu(){
-    document.getElementById("menuButtons").style.display="block";
-    document.getElementById("candidatureScreen").style.display="none";
-    document.getElementById("newCandidature").style.display="none";
-}
-function showCandidature(){
-    document.getElementById("menuButtons").style.display="none";
-    document.getElementById("candidatureScreen").style.display="block";
-}
-function showNewCandidature(){
-    document.getElementById("menuButtons").style.display="none";
-    document.getElementById("newCandidature").style.display="block";
-}
-function logout(){
-    document.getElementById("menuButtons").style.display="none";
-    document.getElementById("candidatureScreen").style.display="none";
-    document.getElementById("newCandidature").style.display="none";
-    document.getElementById("loginBox").style.display="block";
-    document.getElementById("username").value="";
-    document.getElementById("password").value="";
-    document.getElementById("error").innerText="";
-}
+        <!-- 2. Section Direct -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <span class="live-indicator"><span class="live-dot"></span> <span id="txt-live-tag">Direct</span></span>
+                    <span id="txt-live-title">En cours</span>
+                </h2>
+            </div>
+            <div class="match-grid" id="live-list"></div>
+        </section>
 
-// PDF Résultat Professionnel
-function downloadResultPDF(){
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    const deductions=[10,5,8,5,5,12];
-    let score=100-deductions.reduce((a,b)=>a+b,0);
-    if(score<50) score=50;
+        <!-- 3. Section Calendrier -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fa-regular fa-calendar"></i> <span id="txt-upcoming-title">Calendrier</span></h2>
+                <button class="btn-view-all" id="btn-upcoming-expand" onclick="toggleExpand('upcoming-list')">Voir tout</button>
+            </div>
+            <div class="match-grid" id="upcoming-list"></div>
+        </section>
 
-    doc.setFontSize(22);
-    doc.setTextColor(0, 51, 102);
-    doc.text("Résultat de conduite - Mme Loubna",20,20);
+        <!-- 4. Section Résultats -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fa-solid fa-check"></i> <span id="txt-past-title">Résultats</span></h2>
+                <button class="btn-view-all" id="btn-past-expand" onclick="toggleExpand('past-list')">Voir tout</button>
+            </div>
+            <div class="match-grid" id="past-list"></div>
+        </section>
 
-    doc.setFontSize(14);
-    doc.setTextColor(0,0,0);
-    doc.text("Candidate : Mme Loubna",20,35);
-    doc.text("Résumé des infractions :",20,45);
-    doc.text("Excès de vitesse, téléphone au feu rouge, rétroviseurs non réglés,",20,52);
-    doc.text("changement de voie sans clignotant, piétons non respectés, dépassement dangereux.",20,59);
+        <!-- 5. Section Classement -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fa-solid fa-list-ol"></i> <span id="txt-standings-title">Classement</span></h2>
+                <button class="btn-view-all" id="btn-standings-expand" onclick="toggleExpand('standings-body')">Voir tout</button>
+            </div>
+            <table class="standings-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">#</th>
+                        <th id="th-team">Équipe</th>
+                        <th style="width: 60px;" id="th-played">J</th>
+                        <th style="width: 60px;" id="th-pts">Pts</th>
+                    </tr>
+                </thead>
+                <tbody id="standings-body"></tbody>
+            </table>
+        </section>
 
-    doc.text("Barème :",20,70);
-    // Tableau pour barème
-    const startY = 77;
-    const barème = [
-        ["Infraction", "Points"],
-        ["Excès de vitesse", "10"],
-        ["Rétroviseurs non réglés", "5"],
-        ["Utilisation du téléphone", "8"],
-        ["Changement de voie", "5"],
-        ["Ne pas laisser passer les piétons", "5"],
-        ["Dépassement dangereux", "12"]
-    ];
+        <!-- 6. Section Presse -->
+        <section class="section-block">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fa-regular fa-newspaper"></i> <span id="txt-news-title">Presse</span></h2>
+                <button class="btn-view-all" id="btn-news-expand" onclick="toggleExpand('news-list')">Voir tout</button>
+            </div>
+            <div class="news-grid" id="news-list"></div>
+        </section>
 
-    let y = startY;
-    doc.setFillColor(230,230,230);
-    doc.rect(18,y-4,170,10,"F"); // header bg
-    doc.setFontSize(12);
-    doc.text(barème[0][0], 25, y);
-    doc.text(barème[0][1], 160, y);
-    y += 10;
+    </div>
 
-    for(let i=1;i<barème.length;i++){
-        if(i%2==0) doc.setFillColor(245,245,245);
-        else doc.setFillColor(255,255,255);
-        doc.rect(18,y-4,170,10,"F");
-        doc.setTextColor(0,0,0);
-        doc.text(barème[i][0],25,y);
-        doc.text(barème[i][1],160,y);
-        y+=10;
-    }
+    <footer>
+        <p id="footer-text">&copy; 2026 SportMaroc — Agrégateur d'informations sportives.</p>
+    </footer>
 
-    // Note finale
-    doc.setFontSize(16);
-    doc.setTextColor(0, 102, 204);
-    doc.text("Note finale : "+score+" / 100",20,y+15);
+    <script>
+        let currentLeagueId = '4998';
+        let currentLang = 'fr';
+        let currentTheme = 'dark';
+        let searchTimeout = null;
+        let activeSearchController = null;
+        const CACHE_DURATION_MS = 10 * 60 * 1000;
 
-    doc.save("Resultat_Conduite_Mme_Loubna.pdf");
-}
-</script>
+        const i18n = {
+            fr: {
+                loader: "Chargement des données",
+                themeDark: "Sombre",
+                themeLight: "Clair",
+                langText: "العربية",
+                liveTag: "Direct",
+                liveTitle: "En cours",
+                postsTitle: "Posts & Flux Réseaux (Insta, TikTok, FB, X)",
+                upcomingTitle: "Calendrier",
+                pastTitle: "Résultats",
+                standingsTitle: "Classement",
+                newsTitle: "Presse",
+                viewAll: "Voir tout",
+                thTeam: "Équipe",
+                thPlayed: "J",
+                thPts: "Pts",
+                noMatchesPast: "Aucun résultat récent disponible.",
+                noMatchesNext: "Aucune rencontre programmée.",
+                noLive: "Aucune rencontre en direct actuellement.",
+                noStandings: "Données de classement indisponibles.",
+                noNews: "Aucun article trouvé.",
+                noPosts: "Aucun post disponible actuellement.",
+                searchPlaceholder: "Rechercher une équipe ou un joueur...",
+                catTeams: "Équipes & Clubs",
+                catPlayers: "Joueurs",
+                noSearchResults: "Aucune donnée trouvée pour cette recherche.",
+                searching: "Recherche globale en cours...",
+                lblCountry: "Pays / Région",
+                lblLeague: "Discipline",
+                lblStadium: "Stade / Ville",
+                lblFormed: "Informations",
+                lblPosition: "Poste",
+                lblTeam: "Équipe",
+                lblBirth: "Naissance",
+                readMore: "Voir sur le réseau",
+                footer: "&copy; 2026 SportMaroc — Agrégateur d'informations sportives."
+            },
+            ar: {
+                loader: "جاري تحميل البيانات",
+                themeDark: "داكن",
+                themeLight: "فاتح",
+                langText: "Français",
+                liveTag: "مباشر",
+                liveTitle: "المباريات الحالية",
+                postsTitle: "منشورات وسائل التواصل (انستغرام, تيك توك, فيسبوك)",
+                upcomingTitle: "جدول المباريات",
+                pastTitle: "النتائج",
+                standingsTitle: "الترتيب",
+                newsTitle: "الصحافة",
+                viewAll: "عرض الكل",
+                thTeam: "الفريق",
+                thPlayed: "لعب",
+                thPts: "نقاط",
+                noMatchesPast: "لا توجد نتائج حديثة متاحة.",
+                noMatchesNext: "لا توجد مباريات مبرمجة حالياً.",
+                noLive: "لا توجد مباريات مباشرة حالياً.",
+                noStandings: "بيانات الترتيب غير متاحة.",
+                noNews: "لم يتم العثور على أي مقالات.",
+                noPosts: "لا توجد منشورات متاحة حالياً.",
+                searchPlaceholder: "البحث عن فريق أو لاعب...",
+                catTeams: "الفرق والأندية",
+                catPlayers: "اللاعبون",
+                noSearchResults: "لم يتم العثور على نتائج لهذه ألمعلومات.",
+                searching: "جاري البحث الشامل...",
+                lblCountry: "البلد / المنطقة",
+                lblLeague: "الرياضة",
+                lblStadium: "الملعب / المدينة",
+                lblFormed: "معلومات",
+                lblPosition: "المركز",
+                lblTeam: "الفريق",
+                lblBirth: "تاريخ الميلاد",
+                readMore: "عرض في المنصة",
+                footer: "&copy; 2026 SportMaroc — مجامع الأخبار الرياضية."
+            }
+        };
+
+        function showLoader() {
+            const loader = document.getElementById('page-loader');
+            if (loader) loader.classList.remove('hidden');
+        }
+
+        function hideLoader() {
+            const loader = document.getElementById('page-loader');
+            if (loader) loader.classList.add('hidden');
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            const themeIcon = currentTheme === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+            const themeLabel = i18n[currentLang][currentTheme === 'dark' ? 'themeDark' : 'themeLight'];
+            document.getElementById('theme-btn').innerHTML = `${themeIcon} <span>${themeLabel}</span>`;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'fr' ? 'ar' : 'fr';
+            document.documentElement.setAttribute('lang', currentLang);
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            updateInterfaceText();
+            refreshAllData();
+        }
+
+        function updateInterfaceText() {
+            const t = i18n[currentLang];
+            document.getElementById('loader-text-val').innerText = t.loader;
+            document.getElementById('lang-btn-text').innerText = t.langText;
+            
+            const themeIcon = currentTheme === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+            const themeLabel = t[currentTheme === 'dark' ? 'themeDark' : 'themeLight'];
+            document.getElementById('theme-btn').innerHTML = `${themeIcon} <span>${themeLabel}</span>`;
+
+            document.getElementById('smart-search-input').placeholder = t.searchPlaceholder;
+
+            document.getElementById('txt-live-tag').innerText = t.liveTag;
+            document.getElementById('txt-live-title').innerText = t.liveTitle;
+            document.getElementById('txt-posts-title').innerText = t.postsTitle;
+            document.getElementById('txt-upcoming-title').innerText = t.upcomingTitle;
+            document.getElementById('txt-past-title').innerText = t.pastTitle;
+            document.getElementById('txt-standings-title').innerText = t.standingsTitle;
+            document.getElementById('txt-news-title').innerText = t.newsTitle;
+
+            document.getElementById('btn-upcoming-expand').innerText = t.viewAll;
+            document.getElementById('btn-past-expand').innerText = t.viewAll;
+            document.getElementById('btn-standings-expand').innerText = t.viewAll;
+            document.getElementById('btn-news-expand').innerText = t.viewAll;
+
+            document.getElementById('th-team').innerText = t.thTeam;
+            document.getElementById('th-played').innerText = t.thPlayed;
+            document.getElementById('th-pts').innerText = t.thPts;
+
+            document.getElementById('footer-text').innerHTML = t.footer;
+        }
+
+        function scrollCarousel(offset) {
+            const container = document.getElementById('posts-list');
+            const direction = currentLang === 'ar' ? -offset : offset;
+            container.scrollBy({ left: direction, behavior: 'smooth' });
+        }
+
+        function openModal() {
+            document.getElementById('detail-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+            document.getElementById('modal-content-area').innerHTML = '';
+        }
+
+        function closeModalOnOverlay(e) {
+            if (e.target.id === 'detail-modal') closeModal();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        async function showTeamDetails(teamId, fallbackTitle = null, fallbackSnippet = null) {
+            hideSearchDropdown();
+            openModal();
+            const modalArea = document.getElementById('modal-content-area');
+            const t = i18n[currentLang];
+            modalArea.innerHTML = `<div class="status-msg">${t.searching}</div>`;
+
+            if (teamId.startsWith('wiki_')) {
+                modalArea.innerHTML = `
+                    <div class="modal-header-hero">
+                        <div class="search-item-thumb" style="width:60px;height:60px;font-size:1.5rem;"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="modal-hero-details">
+                            <h3>${fallbackTitle}</h3>
+                            <p><i class="fa-solid fa-globe"></i> ${t.catTeams}</p>
+                        </div>
+                    </div>
+                    <div class="modal-body-content">
+                        <div class="modal-desc-text">${fallbackSnippet || t.noSearchResults}</div>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookupteam.php?id=${teamId}`);
+                const data = await res.json();
+                if (data && data.teams && data.teams[0]) {
+                    const team = data.teams[0];
+                    const desc = currentLang === 'ar' && team.strDescriptionAR ? team.strDescriptionAR : (team.strDescriptionFR || team.strDescriptionEN || '');
+                    modalArea.innerHTML = `
+                        <div class="modal-header-hero">
+                            <img src="${team.strBadge || 'https://via.placeholder.com/80'}" class="modal-hero-img" alt="">
+                            <div class="modal-hero-details">
+                                <h3>${team.strTeam}</h3>
+                                <p><i class="fa-solid fa-trophy"></i> ${team.strLeague || ''}</p>
+                            </div>
+                        </div>
+                        <div class="modal-body-content">
+                            <div class="stats-grid-cards">
+                                <div class="stat-box-card">
+                                    <div class="label">${t.lblCountry}</div>
+                                    <div class="value">${team.strCountry || '-'}</div>
+                                </div>
+                                <div class="stat-box-card">
+                                    <div class="label">${t.lblFormed}</div>
+                                    <div class="value">${team.intFormedYear || '-'}</div>
+                                </div>
+                                <div class="stat-box-card">
+                                    <div class="label">${t.lblStadium}</div>
+                                    <div class="value">${team.strStadium || '-'}</div>
+                                </div>
+                                <div class="stat-box-card">
+                                    <div class="label">Capacité</div>
+                                    <div class="value">${team.intStadiumCapacity ? parseInt(team.intStadiumCapacity).toLocaleString() : '-'}</div>
+                                </div>
+                            </div>
+                            ${desc ? `<div class="modal-desc-text">${desc}</div>` : ''}
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                modalArea.innerHTML = `<div class="status-msg">${t.noSearchResults}</div>`;
+            }
+        }
+
+        async function showPlayerDetails(playerId) {
+            hideSearchDropdown();
+            openModal();
+            const modalArea = document.getElementById('modal-content-area');
+            const t = i18n[currentLang];
+            modalArea.innerHTML = `<div class="status-msg">${t.searching}</div>`;
+
+            try {
+                const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookupplayer.php?id=${playerId}`);
+                const data = await res.json();
+                if (data && data.players && data.players[0]) {
+                    const player = data.players[0];
+                    const desc = currentLang === 'ar' && player.strDescriptionAR ? player.strDescriptionAR : (player.strDescriptionFR || player.strDescriptionEN || '');
+                    modalArea.innerHTML = `
+                        <div class="modal-header-hero">
+                            <img src="${player.strCutout || player.strThumb || 'https://via.placeholder.com/80'}" class="modal-hero-img" alt="">
+                            <div class="modal-hero-details">
+                                <h3>${player.strPlayer}</h3>
+                                <p><i class="fa-solid fa-shirt"></i> ${player.strTeam || ''}</p>
+                            </div>
+                        </div>
+                        <div class="modal-body-content">
+                            <div class="stats-grid-cards">
+                                <div class="stat-box-card">
+                                    <div class="label">${t.lblPosition}</div>
+                                    <div class="value">${player.strPosition || '-'}</div>
+                                </div>
+                                <div class="stat-box-card">
+                                    <div class="label">${t.lblCountry}</div>
+                                    <div class="value">${player.strNationality || '-'}</div>
+                                </div>
+                                <div class="stat-box-card">
+                                    <div class="label">${t.lblBirth}</div>
+                                    <div class="value">${player.dateBorn || '-'}</div>
+                                </div>
+                                <div class="stat-box-card">
+                                    <div class="label">Taille / Poids</div>
+                                    <div class="value">${player.strHeight || '-'} / ${player.strWeight || '-'}</div>
+                                </div>
+                            </div>
+                            ${desc ? `<div class="modal-desc-text">${desc}</div>` : ''}
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                modalArea.innerHTML = `<div class="status-msg">${t.noSearchResults}</div>`;
+            }
+        }
+
+        /* --- Recherche hybride --- */
+        const searchInput = document.getElementById('smart-search-input');
+        const searchClearBtn = document.getElementById('search-clear-btn');
+        const searchDropdown = document.getElementById('search-dropdown');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            if (query.length > 0) {
+                searchClearBtn.style.display = 'block';
+            } else {
+                searchClearBtn.style.display = 'none';
+                hideSearchDropdown();
+                return;
+            }
+
+            if (query.length < 2) return;
+
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                executeHybridSearch(query);
+            }, 250);
+        });
+
+        function clearSearch() {
+            searchInput.value = '';
+            searchClearBtn.style.display = 'none';
+            hideSearchDropdown();
+            searchInput.focus();
+        }
+
+        function hideSearchDropdown() {
+            searchDropdown.classList.remove('active');
+            searchDropdown.innerHTML = '';
+        }
+
+        async function executeHybridSearch(query) {
+            if (activeSearchController) activeSearchController.abort();
+            activeSearchController = new AbortController();
+
+            const t = i18n[currentLang];
+            searchDropdown.innerHTML = `<div class="status-msg">${t.searching}</div>`;
+            searchDropdown.classList.add('active');
+
+            try {
+                const [teamsRes, playersRes] = await Promise.allSettled([
+                    fetch(`https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(query)}`, { signal: activeSearchController.signal }),
+                    fetch(`https://www.thesportsdb.com/api/v1/json/3/searchplayers.php?p=${encodeURIComponent(query)}`, { signal: activeSearchController.signal })
+                ]);
+
+                let html = '';
+                let hasResults = false;
+
+                if (teamsRes.status === 'fulfilled') {
+                    const teamsData = await teamsRes.value.json();
+                    if (teamsData && teamsData.teams && teamsData.teams.length > 0) {
+                        hasResults = true;
+                        html += `<div class="search-category">${t.catTeams}</div>`;
+                        teamsData.teams.slice(0, 4).forEach(team => {
+                            html += `
+                                <div class="search-item" onclick="showTeamDetails('${team.idTeam}')">
+                                    <img src="${team.strBadge || 'https://via.placeholder.com/28'}" class="search-item-thumb" alt="">
+                                    <div class="search-item-info">
+                                        <div class="search-item-title">${team.strTeam}</div>
+                                        <div class="search-item-sub">${team.strLeague || team.strCountry || ''}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+
+                if (playersRes.status === 'fulfilled') {
+                    const playersData = await playersRes.value.json();
+                    if (playersData && playersData.player && playersData.player.length > 0) {
+                        hasResults = true;
+                        html += `<div class="search-category">${t.catPlayers}</div>`;
+                        playersData.player.slice(0, 4).forEach(player => {
+                            html += `
+                                <div class="search-item" onclick="showPlayerDetails('${player.idPlayer}')">
+                                    <img src="${player.strThumb || 'https://via.placeholder.com/28'}" class="search-item-thumb" alt="">
+                                    <div class="search-item-info">
+                                        <div class="search-item-title">${player.strPlayer}</div>
+                                        <div class="search-item-sub">${player.strTeam} • ${player.strPosition || ''}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+
+                if (!hasResults) {
+                    const wikiLang = currentLang === 'ar' ? 'ar' : 'fr';
+                    const wikiRes = await fetch(`https://${wikiLang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query + ' football club')}&format=json&origin=*`, { signal: activeSearchController.signal });
+                    const wikiData = await wikiRes.json();
+
+                    if (wikiData && wikiData.query && wikiData.query.search && wikiData.query.search.length > 0) {
+                        hasResults = true;
+                        html += `<div class="search-category">${t.catTeams}</div>`;
+                        wikiData.query.search.slice(0, 4).forEach((item, idx) => {
+                            const cleanSnippet = item.snippet.replace(/<\/?[^>]+(>|$)/g, "");
+                            const safeTitle = item.title.replace(/'/g, "\\'");
+                            const safeSnippet = cleanSnippet.replace(/'/g, "\\'");
+                            html += `
+                                <div class="search-item" onclick="showTeamDetails('wiki_${idx}', '${safeTitle}', '${safeSnippet}')">
+                                    <div class="search-item-thumb"><i class="fa-solid fa-shield-halved"></i></div>
+                                    <div class="search-item-info">
+                                        <div class="search-item-title">${item.title}</div>
+                                        <div class="search-item-sub">${cleanSnippet.slice(0, 50)}...</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+                }
+
+                if (!hasResults) {
+                    searchDropdown.innerHTML = `<div class="status-msg">${t.noSearchResults}</div>`;
+                } else {
+                    searchDropdown.innerHTML = html;
+                }
+
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    searchDropdown.innerHTML = `<div class="status-msg">${t.noSearchResults}</div>`;
+                }
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                hideSearchDropdown();
+            }
+        });
+
+        function getCurrentQuery() {
+            const activeBtn = document.querySelector('.comp-btn.active');
+            if (!activeBtn) return 'botola';
+            return currentLang === 'ar' ? activeBtn.getAttribute('data-q-ar') : activeBtn.getAttribute('data-q-fr');
+        }
+
+        /* --- Flux Multi-Réseaux Sociaux (Instagram, TikTok, Facebook, Twitter) --- */
+        async function fetchRealPostsData() {
+            const container = document.getElementById('posts-list');
+            const t = i18n[currentLang];
+            const query = getCurrentQuery() + " football players OR transfer";
+
+            const hl = currentLang === 'ar' ? 'ar' : 'fr';
+            const ceid = currentLang === 'ar' ? 'MA:ar' : 'MA:fr';
+            const rssUrl = encodeURIComponent(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=MA&ceid=${ceid}`);
+
+            const platforms = [
+                { type: 'instagram', icon: 'fa-brands fa-instagram', handleSuffix: '_official' },
+                { type: 'tiktok', icon: 'fa-brands fa-tiktok', handleSuffix: '.tok' },
+                { type: 'facebook', icon: 'fa-brands fa-facebook', handleSuffix: '_fb' },
+                { type: 'twitter', icon: 'fa-brands fa-x-twitter', handleSuffix: '_x' }
+            ];
+
+            try {
+                const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+                const data = await res.json();
+
+                if (data.status === 'ok' && data.items && data.items.length > 0) {
+                    container.innerHTML = data.items.map((item, idx) => {
+                        const platform = platforms[idx % platforms.length];
+                        const author = item.author || (currentLang === 'ar' ? 'مصدر رياضي' : 'Sport Feed');
+                        const initial = author.charAt(0).toUpperCase();
+                        const handle = '@' + author.toLowerCase().replace(/[^a-z0-9]/g, '') + platform.handleSuffix;
+                        const pubDate = new Date(item.pubDate).toLocaleDateString(currentLang === 'ar' ? 'ar-MA' : 'fr-FR', { month: 'short', day: 'numeric' });
+
+                        return `
+                            <div class="post-card">
+                                <div class="post-header">
+                                    <div class="post-author-wrapper">
+                                        <div class="post-avatar">${initial}</div>
+                                        <div class="post-author-info">
+                                            <div class="post-author-name">
+                                                ${author}
+                                                <i class="fa-solid fa-circle-check verified-badge"></i>
+                                            </div>
+                                            <div class="post-handle">${handle} • ${pubDate}</div>
+                                        </div>
+                                    </div>
+                                    <i class="${platform.icon} post-platform-icon ${platform.type}"></i>
+                                </div>
+                                <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="post-body">
+                                    ${item.title}
+                                </a>
+                                <div class="post-actions">
+                                    <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="post-action-btn">
+                                        <span>${t.readMore}</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    container.innerHTML = `<div class="status-msg">${t.noPosts}</div>`;
+                }
+            } catch (err) {
+                container.innerHTML = `<div class="status-msg">${t.noPosts}</div>`;
+            }
+        }
+
+        async function fetchRealMatches() {
+            const pastContainer = document.getElementById('past-list');
+            const upcomingContainer = document.getElementById('upcoming-list');
+            const liveContainer = document.getElementById('live-list');
+            const t = i18n[currentLang];
+
+            try {
+                const [resPast, resNext] = await Promise.all([
+                    fetch(`https://www.thesportsdb.com/api/v1/json/3/eventspastleague.php?id=${currentLeagueId}`),
+                    fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=${currentLeagueId}`)
+                ]);
+
+                const dataPast = await resPast.json();
+                const dataNext = await resNext.json();
+
+                if (dataPast && dataPast.events) {
+                    renderGrid('past-list', dataPast.events, event => `
+                        <div class="match-card">
+                            <div class="match-date">${event.dateEvent}</div>
+                            <div class="match-teams">
+                                <span class="team">${event.strHomeTeam}</span>
+                                <span class="score-box">${event.intHomeScore ?? 0} - ${event.intAwayScore ?? 0}</span>
+                                <span class="team right">${event.strAwayTeam}</span>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    pastContainer.innerHTML = `<div class="status-msg">${t.noMatchesPast}</div>`;
+                }
+
+                if (dataNext && dataNext.events) {
+                    renderGrid('upcoming-list', dataNext.events, event => `
+                        <div class="match-card">
+                            <div class="match-date">${event.dateEvent} ${event.strTime ? '• ' + event.strTime.slice(0,5) : ''}</div>
+                            <div class="match-teams">
+                                <span class="team">${event.strHomeTeam}</span>
+                                <span class="score-box">VS</span>
+                                <span class="team right">${event.strAwayTeam}</span>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    upcomingContainer.innerHTML = `<div class="status-msg">${t.noMatchesNext}</div>`;
+                }
+
+                liveContainer.innerHTML = `<div class="status-msg">${t.noLive}</div>`;
+
+            } catch (err) {
+                console.error("Erreur API Matches:", err);
+            }
+        }
+
+        async function fetchRealStandings() {
+            const tableBody = document.getElementById('standings-body');
+            const t = i18n[currentLang];
+
+            try {
+                const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookuptable.php?l=${currentLeagueId}&s=2023-2024`);
+                const data = await res.json();
+
+                if (data && data.table) {
+                    renderGrid('standings-body', data.table, item => `
+                        <tr style="cursor: pointer;" onclick="showTeamDetails('${item.idTeam}')">
+                            <td><strong style="color: var(--text-secondary);">${item.intRank}</strong></td>
+                            <td><strong>${item.strTeam}</strong></td>
+                            <td>${item.intPlayed}</td>
+                            <td><strong style="color: var(--accent);">${item.intPoints}</strong></td>
+                        </tr>
+                    `);
+                } else {
+                    tableBody.innerHTML = `<tr><td colspan="4" class="status-msg">${t.noStandings}</td></tr>`;
+                }
+            } catch (err) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="status-msg">${t.noStandings}</td></tr>`;
+            }
+        }
+
+        function fetchRealNews() {
+            return new Promise(async (resolve) => {
+                const container = document.getElementById('news-list');
+                const t = i18n[currentLang];
+                const query = getCurrentQuery();
+                const cacheKeyData = `news_data_${currentLang}_${currentLeagueId}`;
+                const cacheKeyTime = `news_time_${currentLang}_${currentLeagueId}`;
+                
+                const cachedData = localStorage.getItem(cacheKeyData);
+                const cachedTime = localStorage.getItem(cacheKeyTime);
+                const now = Date.now();
+
+                if (cachedData && cachedTime && (now - parseInt(cachedTime, 10) < CACHE_DURATION_MS)) {
+                    renderGrid('news-list', JSON.parse(cachedData), renderNewsCard);
+                    return resolve();
+                }
+
+                const hl = currentLang === 'ar' ? 'ar' : 'fr';
+                const ceid = currentLang === 'ar' ? 'MA:ar' : 'MA:fr';
+                const rssUrl = encodeURIComponent(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=MA&ceid=${ceid}`);
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 1500);
+
+                try {
+                    const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    const data = await res.json();
+
+                    if (data.status === 'ok' && data.items && data.items.length > 0) {
+                        localStorage.setItem(cacheKeyData, JSON.stringify(data.items));
+                        localStorage.setItem(cacheKeyTime, now.toString());
+                        renderGrid('news-list', data.items, renderNewsCard);
+                    } else {
+                        container.innerHTML = `<div class="status-msg">${t.noNews}</div>`;
+                    }
+                } catch (err) {
+                    container.innerHTML = `<div class="status-msg">${t.noNews}</div>`;
+                } finally {
+                    resolve();
+                }
+            });
+        }
+
+        function renderNewsCard(item) {
+            return `
+                <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="news-card">
+                    <div class="news-title">${item.title}</div>
+                    <div class="news-source">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> ${item.author || (currentLang === 'ar' ? 'صحافة' : 'Presse')}
+                    </div>
+                </a>
+            `;
+        }
+
+        function renderGrid(containerId, list, mapFn) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const isExpanded = container.classList.contains('expanded');
+            const itemsToRender = isExpanded ? list : list.slice(0, 4);
+
+            container.innerHTML = itemsToRender.map(mapFn).join('');
+        }
+
+        function toggleExpand(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.classList.toggle('expanded');
+            refreshAllData();
+        }
+
+        function selectLeague(leagueId, btn) {
+            document.querySelectorAll('.comp-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentLeagueId = leagueId;
+            refreshAllData();
+        }
+
+        async function refreshAllData() {
+            showLoader();
+            await Promise.allSettled([
+                fetchRealPostsData(),
+                fetchRealNews(),
+                fetchRealMatches(),
+                fetchRealStandings()
+            ]);
+            hideLoader();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshAllData();
+        });
+    </script>
 </body>
 </html>
