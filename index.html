@@ -893,16 +893,6 @@
                 display: none;
             }
         }
-
-        footer {
-            margin-top: auto;
-            background: var(--bg-surface);
-            text-align: center;
-            padding: 2rem;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            font-size: 0.75rem;
-        }
     </style>
 </head>
 <body>
@@ -1026,14 +1016,10 @@
 
     </div>
 
-    <footer>
-        <p id="footer-text">&copy; 2026 SportMaroc — Agrégateur d'informations sportives.</p>
-    </footer>
-
     <script>
         let currentLeagueId = '4998';
-        let currentLang = 'fr';
-        let currentTheme = 'dark';
+        let currentLang = localStorage.getItem('sportmaroc_lang') || 'fr';
+        let currentTheme = localStorage.getItem('sportmaroc_theme') || 'dark';
         let searchTimeout = null;
         let activeSearchController = null;
         const CACHE_DURATION_MS = 10 * 60 * 1000;
@@ -1073,8 +1059,7 @@
                 lblPosition: "Poste",
                 lblTeam: "Équipe",
                 lblBirth: "Naissance",
-                readMore: "Voir sur le réseau",
-                footer: "&copy; 2026 SportMaroc — Agrégateur d'informations sportives."
+                readMore: "Voir sur le réseau"
             },
             ar: {
                 loader: "جاري تحميل البيانات",
@@ -1110,8 +1095,7 @@
                 lblPosition: "المركز",
                 lblTeam: "الفريق",
                 lblBirth: "تاريخ الميلاد",
-                readMore: "عرض في المنصة",
-                footer: "&copy; 2026 SportMaroc — مجامع الأخبار الرياضية."
+                readMore: "عرض في المنصة"
             }
         };
 
@@ -1127,14 +1111,25 @@
 
         function toggleTheme() {
             currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            localStorage.setItem('sportmaroc_theme', currentTheme);
+
             document.documentElement.setAttribute('data-theme', currentTheme);
-            const themeIcon = currentTheme === 'dark' ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+
+            const themeIcon = currentTheme === 'dark'
+                ? '<i class="fa-solid fa-moon"></i>'
+                : '<i class="fa-solid fa-sun"></i>';
+
             const themeLabel = i18n[currentLang][currentTheme === 'dark' ? 'themeDark' : 'themeLight'];
+
             document.getElementById('theme-btn').innerHTML = `${themeIcon} <span>${themeLabel}</span>`;
         }
 
         function toggleLanguage() {
             currentLang = currentLang === 'fr' ? 'ar' : 'fr';
+
+            localStorage.setItem('sportmaroc_lang', currentLang);
+
             document.documentElement.setAttribute('lang', currentLang);
             document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
             updateInterfaceText();
@@ -1168,8 +1163,6 @@
             document.getElementById('th-team').innerText = t.thTeam;
             document.getElementById('th-played').innerText = t.thPlayed;
             document.getElementById('th-pts').innerText = t.thPts;
-
-            document.getElementById('footer-text').innerHTML = t.footer;
         }
 
         function scrollCarousel(offset) {
@@ -1680,6 +1673,11 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.documentElement.setAttribute('lang', currentLang);
+            document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+
+            updateInterfaceText();
             refreshAllData();
         });
     </script>
