@@ -893,6 +893,665 @@
                 display: none;
             }
         }
+        /* =========================================================
+   OPTIMISATION MOBILE — SportMaroc
+   Ne modifie pas le HTML/JS existant
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+    /* ---------- Base ---------- */
+
+    html {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: hidden;
+        background-attachment: scroll;
+    }
+
+    /* ---------- Header ---------- */
+
+    header {
+        padding: 0.7rem 0.75rem;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .logo {
+        font-size: 1rem;
+        gap: 0.45rem;
+        min-width: 0;
+    }
+
+    .logo i {
+        font-size: 0.9rem;
+    }
+
+    .logo span {
+        white-space: nowrap;
+    }
+
+    /* Recherche sur toute la largeur */
+    .search-container {
+        order: 3;
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .search-input {
+        height: 40px;
+        padding: 0.5rem 2.25rem;
+        font-size: 0.8rem;
+    }
+
+    .search-input-wrapper i.search-icon {
+        left: 0.75rem;
+    }
+
+    [dir="rtl"] .search-input-wrapper i.search-icon {
+        left: auto;
+        right: 0.75rem;
+    }
+
+    .search-clear-btn {
+        right: 0.7rem;
+    }
+
+    [dir="rtl"] .search-clear-btn {
+        right: auto;
+        left: 0.7rem;
+    }
+
+    .search-results-dropdown {
+        position: absolute;
+        top: calc(100% + 0.35rem);
+        left: 0;
+        right: 0;
+        max-height: 55vh;
+        border-radius: 12px;
+    }
+
+    .search-item {
+        min-height: 52px;
+        padding: 0.7rem;
+        gap: 0.6rem;
+    }
+
+    /* ---------- Boutons header ---------- */
+
+    .header-controls {
+        gap: 0.35rem;
+        margin-left: auto;
+    }
+
+    [dir="rtl"] .header-controls {
+        margin-left: 0;
+        margin-right: auto;
+    }
+
+    .control-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 10px;
+        gap: 0;
+        flex-shrink: 0;
+    }
+
+    .control-btn span {
+        display: none;
+    }
+
+    .control-btn i {
+        font-size: 0.9rem;
+    }
+
+    /* ---------- Barre compétitions ---------- */
+
+    .competition-bar {
+        padding: 0.55rem 0.7rem;
+        gap: 0.35rem;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .comp-btn {
+        padding: 0.48rem 0.75rem;
+        font-size: 0.72rem;
+        min-height: 36px;
+        border-radius: 9px;
+        flex-shrink: 0;
+    }
+
+    /* ---------- Container principal ---------- */
+
+    .container {
+        width: 100%;
+        max-width: 100%;
+        padding: 1rem 0.7rem 2rem;
+        gap: 1rem;
+    }
+
+    /* ---------- Sections ---------- */
+
+    .section-block {
+        width: 100%;
+        padding: 0.9rem;
+        border-radius: 12px;
+        min-width: 0;
+    }
+
+    .section-header {
+        margin-bottom: 0.8rem;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .section-title {
+        font-size: 0.82rem;
+        gap: 0.45rem;
+        min-width: 0;
+        line-height: 1.3;
+    }
+
+    .section-title > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .section-title i {
+        font-size: 0.78rem;
+        flex-shrink: 0;
+    }
+
+    .btn-view-all {
+        font-size: 0.7rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    /* ---------- Indicateur LIVE ---------- */
+
+    .live-indicator {
+        font-size: 0.65rem;
+        padding: 0.18rem 0.4rem;
+        gap: 0.25rem;
+        flex-shrink: 0;
+    }
+
+    .live-dot {
+        width: 5px;
+        height: 5px;
+    }
+
+    /* ---------- Carousel réseaux ---------- */
+
+    .carousel-wrapper {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .posts-carousel-container {
+        width: 100%;
+        gap: 0.65rem;
+        padding: 0.3rem 0.05rem 0.5rem;
+        scrollbar-width: none;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .posts-carousel-container::-webkit-scrollbar {
+        display: none;
+    }
+
+    .post-card {
+        flex: 0 0 calc(100vw - 2.6rem);
+        width: calc(100vw - 2.6rem);
+        max-width: 330px;
+        min-width: 0;
+        border-radius: 10px;
+        scroll-snap-align: center;
+    }
+
+    .post-header {
+        padding: 0.7rem;
+    }
+
+    .post-author-wrapper {
+        gap: 0.55rem;
+        min-width: 0;
+    }
+
+    .post-avatar {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+    }
+
+    .post-author-info {
+        max-width: calc(100% - 45px);
+        min-width: 0;
+    }
+
+    .post-author-name {
+        font-size: 0.75rem;
+    }
+
+    .post-handle {
+        font-size: 0.65rem;
+    }
+
+    .post-platform-icon {
+        font-size: 0.95rem;
+        flex-shrink: 0;
+    }
+
+    .post-body {
+        padding: 0.8rem;
+        font-size: 0.76rem;
+        line-height: 1.5;
+        -webkit-line-clamp: 5;
+    }
+
+    .post-actions {
+        padding: 0.55rem 0.8rem;
+    }
+
+    .post-action-btn {
+        font-size: 0.68rem;
+    }
+
+    /* ---------- Boutons carousel ---------- */
+
+    .carousel-btn {
+        display: none !important;
+    }
+
+    /* ---------- Grilles matchs / presse ---------- */
+
+    .match-grid,
+    .news-grid {
+        width: 100%;
+        min-width: 0;
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+    }
+
+    .match-card {
+        width: 100%;
+        min-width: 0;
+        padding: 0.75rem;
+        gap: 0.6rem;
+        border-radius: 10px;
+    }
+
+    .match-date {
+        font-size: 0.62rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .match-teams {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 0.35rem;
+    }
+
+    .team {
+        min-width: 0;
+        font-size: 0.75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+
+    .score-box {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.72rem;
+        white-space: nowrap;
+    }
+
+    /* ---------- Presse ---------- */
+
+    .news-card {
+        padding: 0.85rem;
+        min-height: 90px;
+        border-radius: 10px;
+    }
+
+    .news-title {
+        font-size: 0.78rem;
+        line-height: 1.45;
+    }
+
+    .news-source {
+        font-size: 0.65rem;
+        margin-top: 0.7rem;
+    }
+
+    /* ---------- Classement ---------- */
+
+    .standings-table {
+        width: 100%;
+        table-layout: fixed;
+        font-size: 0.72rem;
+    }
+
+    .standings-table th {
+        padding: 0.55rem 0.3rem;
+        font-size: 0.6rem;
+    }
+
+    .standings-table td {
+        padding: 0.65rem 0.3rem;
+    }
+
+    .standings-table th:first-child,
+    .standings-table td:first-child {
+        width: 34px !important;
+    }
+
+    .standings-table th:nth-child(3),
+    .standings-table td:nth-child(3),
+    .standings-table th:nth-child(4),
+    .standings-table td:nth-child(4) {
+        width: 45px !important;
+    }
+
+    .standings-table td:nth-child(2) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* ---------- Modale ---------- */
+
+    .modal-overlay {
+        padding: 0.65rem;
+        align-items: center;
+    }
+
+    .modal-card {
+        width: 100%;
+        max-width: 100%;
+        max-height: 90vh;
+        border-radius: 14px;
+    }
+
+    .modal-close-btn {
+        top: 0.65rem;
+        right: 0.65rem;
+        width: 30px;
+        height: 30px;
+    }
+
+    [dir="rtl"] .modal-close-btn {
+        right: auto;
+        left: 0.65rem;
+    }
+
+    .modal-header-hero {
+        padding: 1.4rem 1rem 1rem;
+        gap: 0.8rem;
+        min-width: 0;
+    }
+
+    .modal-hero-img {
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+    }
+
+    .modal-hero-details {
+        min-width: 0;
+        padding-right: 2rem;
+    }
+
+    [dir="rtl"] .modal-hero-details {
+        padding-right: 0;
+        padding-left: 2rem;
+    }
+
+    .modal-hero-details h3 {
+        font-size: 1rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .modal-hero-details p {
+        font-size: 0.7rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .modal-body-content {
+        padding: 1rem;
+        gap: 0.8rem;
+    }
+
+    .stats-grid-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+    }
+
+    .stat-box-card {
+        padding: 0.7rem;
+        min-width: 0;
+    }
+
+    .stat-box-card .label {
+        font-size: 0.58rem;
+    }
+
+    .stat-box-card .value {
+        font-size: 0.72rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .modal-desc-text {
+        padding: 0.8rem;
+        font-size: 0.72rem;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    /* ---------- Loader ---------- */
+
+    .loader-spinner {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 0.9rem;
+    }
+
+    .loader-text {
+        font-size: 0.75rem;
+        text-align: center;
+        padding: 0 1rem;
+    }
+}
+
+
+/* =========================================================
+   TRÈS PETITS ÉCRANS
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    header {
+        padding: 0.6rem;
+    }
+
+    .logo {
+        font-size: 0.9rem;
+    }
+
+    .control-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .search-input {
+        height: 38px;
+        font-size: 0.75rem;
+    }
+
+    .container {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    .section-block {
+        padding: 0.75rem;
+    }
+
+    .post-card {
+        flex-basis: calc(100vw - 1.8rem);
+        width: calc(100vw - 1.8rem);
+    }
+
+    .section-title {
+        font-size: 0.76rem;
+    }
+
+    .match-card {
+        padding: 0.65rem;
+    }
+
+    .team {
+        font-size: 0.7rem;
+    }
+
+    .score-box {
+        font-size: 0.68rem;
+        padding: 0.2rem 0.3rem;
+    }
+
+    .stats-grid-cards {
+        gap: 0.4rem;
+    }
+
+    .stat-box-card {
+        padding: 0.6rem;
+    }
+}
+
+
+/* =========================================================
+   RTL MOBILE — arabe
+   ========================================================= */
+
+@media (max-width: 640px) {
+
+    [dir="rtl"] header {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .logo {
+        flex-direction: row;
+    }
+
+    [dir="rtl"] .header-controls {
+        flex-direction: row;
+    }
+
+    [dir="rtl"] .competition-bar {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .posts-carousel-container {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .match-teams {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .news-card,
+    [dir="rtl"] .match-card,
+    [dir="rtl"] .section-block {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .standings-table {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .modal-card {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .search-item {
+        direction: rtl;
+        text-align: right;
+    }
+
+    [dir="rtl"] .search-item-info {
+        text-align: right;
+    }
+
+    [dir="rtl"] .post-header {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .post-author-wrapper {
+        direction: rtl;
+    }
+
+    [dir="rtl"] .post-body,
+    [dir="rtl"] .post-actions {
+        direction: rtl;
+        text-align: right;
+    }
+}
+
+
+/* =========================================================
+   AMÉLIORATION TACTILE MOBILE
+   ========================================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+    button,
+    a,
+    .search-item,
+    .comp-btn,
+    .match-card {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .comp-btn,
+    .control-btn,
+    .btn-view-all,
+    .post-action-btn {
+        touch-action: manipulation;
+    }
+
+    .post-card:hover,
+    .news-card:hover,
+    .control-btn:hover,
+    .comp-btn:hover {
+        transform: none;
+    }
+}
     </style>
 </head>
 <body>
