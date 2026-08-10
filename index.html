@@ -1603,7 +1603,26 @@
             .news-card { flex-basis: 270px !important; width:270px !important; min-height:230px; }
             .news-image { height:135px !important; }
         }
-    </style>
+    
+        /* PRESSE : carrousel horizontal moderne et léger */
+        .news-grid {
+            display:flex !important; flex-wrap:nowrap !important; overflow-x:auto !important;
+            gap:1rem; padding:.35rem .15rem .75rem; scroll-behavior:smooth;
+            scroll-snap-type:x mandatory; overscroll-behavior-x:contain;
+            -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+            scrollbar-color:var(--border-highlight) transparent;
+        }
+        .news-grid::-webkit-scrollbar { height:5px; }
+        .news-grid::-webkit-scrollbar-thumb { background:var(--border-highlight); border-radius:999px; }
+        .news-card { flex:0 0 290px !important; width:290px !important; scroll-snap-align:start;
+            overflow:hidden; transition:transform .2s ease, box-shadow .2s ease; }
+        .news-card:hover { transform:translateY(-3px); }
+        .news-image { height:150px !important; object-fit:cover; display:block; }
+        .news-loading { flex:1 0 100%; min-height:220px; display:flex; align-items:center; justify-content:center; gap:.65rem; color:var(--text-secondary); }
+        .news-loading-spinner { width:22px; height:22px; border:2px solid var(--border-color); border-top-color:var(--accent); border-radius:50%; animation:newsSpin .7s linear infinite; }
+        @keyframes newsSpin { to { transform:rotate(360deg); } }
+        @media (max-width:640px) { .news-card { flex-basis:270px !important; width:270px !important; } .news-image { height:135px !important; } }
+</style>
 </head>
 <body>
 
@@ -1746,7 +1765,6 @@
                 noLive: "Aucune rencontre en direct actuellement.",
                 noStandings: "Données de classement indisponibles.",
                 noNews: "Aucun article trouvé.",
-                noPosts: "Aucun post disponible actuellement.",
                 searchPlaceholder: "Rechercher une équipe ou un joueur...",
                 catTeams: "Équipes & Clubs",
                 catPlayers: "Joueurs",
@@ -1781,7 +1799,6 @@
                 noLive: "لا توجد مباريات مباشرة حالياً.",
                 noStandings: "بيانات الترتيب غير متاحة.",
                 noNews: "لم يتم العثور على أي مقالات.",
-                noPosts: "لا توجد منشورات متاحة حالياً.",
                 searchPlaceholder: "البحث عن فريق أو لاعب...",
                 catTeams: "الفرق والأندية",
                 catPlayers: "اللاعبون",
@@ -1855,8 +1872,6 @@
             document.getElementById('th-played').innerText = t.thPlayed;
             document.getElementById('th-pts').innerText = t.thPts;
         }
-
-
 
         function openModal() {
             document.getElementById('detail-modal').classList.add('active');
@@ -2132,41 +2147,35 @@
 
         const FEEDS_CONFIG = {
             apiBase: 'https://www.thesportsdb.com/api/v1/json/123/',
-            supabaseUrl: 'https://ygvttaydgenzdmbsykfn.supabase.co',
-            supabasePublishableKey: 'sb_publishable_AzhjMaP1tzKYdyz01Tcmig_cUk44aNL',
-            supabaseNewsTable: 'news_cache',
+            rssProxy: 'https://api.rss2json.com/v1/api.json?rss_url=',
+            rssFallbackProxy: 'https://api.allorigins.win/get?url=',
             requestTimeoutMs: 4500,
-            cacheDurationMs: 10 * 60 * 1000,
+            cacheDurationMs: 5 * 60 * 1000,
 
             competitions: {
                 '4998': {
                     name: 'Botola Pro',
                     query: { fr: 'botola', ar: 'البطولة الوطنية الاحترافية' },
-                    postsSuffix: 'football players OR transfer',
                     newsQueries: { fr: ['Botola Pro', 'Botola championnat marocain', 'Botola football Maroc'], ar: ['البطولة الاحترافية المغربية', 'الدوري المغربي', 'أخبار البطولة المغربية'] }
                 },
                 '4334': {
                     name: 'Ligue 1',
                     query: { fr: 'Ligue 1', ar: 'الدوري الفرنسي' },
-                    postsSuffix: 'football players OR transfer',
                     newsQueries: { fr: ['Ligue 1 football France', 'Ligue 1 actualités football', 'Ligue 1 mercato'], ar: ['الدوري الفرنسي كرة القدم', 'أخبار الدوري الفرنسي'] }
                 },
                 '4335': {
                     name: 'LaLiga',
                     query: { fr: 'LaLiga', ar: 'الدوري الإسباني' },
-                    postsSuffix: 'football players OR transfer',
                     newsQueries: { fr: ['LaLiga football Espagne', 'LaLiga actualités', 'Liga espagnole football'], ar: ['الدوري الإسباني كرة القدم', 'أخبار الدوري الإسباني'] }
                 },
                 '4480': {
                     name: 'UEFA Champions League',
                     query: { fr: 'UEFA Champions League', ar: 'دوري أبطال أوروبا' },
-                    postsSuffix: 'football players OR transfer',
                     newsQueries: { fr: ['UEFA Champions League', 'Ligue des champions football', 'Champions League actualités'], ar: ['دوري أبطال أوروبا', 'أخبار دوري أبطال أوروبا'] }
                 },
                 '4429': {
                     name: 'Coupe du Monde',
                     query: { fr: 'Coupe du Monde', ar: 'كأس العالم' },
-                    postsSuffix: 'football players OR transfer',
                     newsQueries: { fr: ['Coupe du Monde 2026 football', 'Mondial 2026 actualités', 'FIFA World Cup 2026'], ar: ['كأس العالم 2026 كرة القدم', 'أخبار كأس العالم 2026'] },
                     standingsMode: 'worldCupFinal2026',
                     season: '2026'
@@ -2258,6 +2267,35 @@
 
         function setCache(key, data) {
             try { localStorage.setItem('sportmaroc_cache_' + key, JSON.stringify({ time: Date.now(), data })); } catch (_) {}
+        }
+
+        async function fetchRSSItems(googleRssUrl, cacheKey) {
+            const cached = getCache(cacheKey);
+            if (cached && Array.isArray(cached)) return cached;
+
+            const encoded = encodeURIComponent(googleRssUrl);
+            try {
+                const data = await fetchJson(`${FEEDS_CONFIG.rssProxy}${encoded}`);
+                if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+                    setCache(cacheKey, data.items);
+                    return data.items;
+                }
+            } catch (_) {}
+
+            const fallback = await fetchJson(`${FEEDS_CONFIG.rssFallbackProxy}${encoded}`);
+            const xml = fallback && fallback.contents;
+            if (!xml) throw new Error('RSS indisponible');
+            const doc = new DOMParser().parseFromString(xml, 'text/xml');
+            const items = [...doc.querySelectorAll('item')].map(item => ({
+                title: item.querySelector('title')?.textContent || '',
+                link: item.querySelector('link')?.textContent || '',
+                pubDate: item.querySelector('pubDate')?.textContent || '',
+                source: { name: item.querySelector('source')?.textContent || 'Google News' },
+                thumbnail: item.querySelector('media\:content, media\:thumbnail, thumbnail')?.getAttribute('url') || ''
+            })).filter(item => item.title && item.link);
+            if (!items.length) throw new Error('RSS vide');
+            setCache(cacheKey, items);
+            return items;
         }
 
         function formatEventDate(event) {
@@ -2407,43 +2445,23 @@
             }
         }
 
-        // Presse centralisée sur Supabase : le navigateur ne contacte PLUS les flux RSS.
-        // La fonction Edge Supabase « refresh-news » met à jour news_cache toutes les 10 minutes.
+        // Cache presse : 10 minutes par compétition + langue.
+        // Presse : cache indépendant de 10 minutes par compétition et langue.
         let currentNewsItems = [];
-        const NEWS_MEMORY_TTL = 10 * 60 * 1000;
-        const newsMemoryCache = new Map();
-        const NEWS_STORAGE_PREFIX = 'sportmaroc_supabase_news_';
+        const NEWS_CACHE_TTL = 10 * 60 * 1000;
+        const NEWS_CACHE_PREFIX = 'sportmaroc_news_v4_';
 
-        function getNewsCacheKey() {
-            return currentLeagueId + '_' + currentLang;
-        }
-
-        function getPersistentNewsCache(key) {
-            try {
-                const raw = localStorage.getItem(NEWS_STORAGE_PREFIX + key);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                if (!parsed || !parsed.time || !Array.isArray(parsed.items)) return null;
-                if (Date.now() - parsed.time >= NEWS_MEMORY_TTL) return null;
-                return parsed.items;
-            } catch (_) { return null; }
-        }
-
-        function setPersistentNewsCache(key, items) {
-            try {
-                localStorage.setItem(NEWS_STORAGE_PREFIX + key, JSON.stringify({ time: Date.now(), items }));
-            } catch (_) {}
-        }
+        function getNewsCacheKey() { return NEWS_CACHE_PREFIX + currentLeagueId + '_' + currentLang; }
 
         function showNewsLoading() {
-            document.getElementById('news-list').innerHTML = `
-                <div class="news-loading"><span class="news-loading-spinner"></span><span>${currentLang === 'ar' ? 'جاري تحميل الصحافة...' : 'Chargement de la presse...'}</span></div>`;
+            document.getElementById('news-list').innerHTML = `<div class="news-loading"><span class="news-loading-spinner"></span><span>${currentLang === 'ar' ? 'جاري تحميل الصحافة...' : 'Chargement de la presse...'}</span></div>`;
         }
 
         function getNewsQueries() {
             const config = getCurrentFeedConfig();
             const queries = config.newsQueries && config.newsQueries[currentLang];
-            return (queries && queries.length) ? queries : [getCurrentQuery() + ' football'];
+            // Une seule requête ciblée : pas de mélange entre plusieurs recherches.
+            return (queries && queries.length) ? [queries[0]] : [getCurrentQuery() + ' football'];
         }
 
         function renderNewsItems() {
@@ -2453,72 +2471,36 @@
             container.innerHTML = currentNewsItems.map(item => {
                 const image = item.thumbnail || item.enclosure?.link || item.media?.content?.url || '';
                 const safeImage = image ? image.replace(/"/g, '&quot;') : '';
-                return `<a class="news-card" href="${item.link || '#'}" target="_blank" rel="noopener noreferrer">
-                    ${safeImage ? `<img class="news-image" src="${safeImage}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div class="news-image"></div>'}
-                    <div class="news-content">
-                        <div class="news-title">${item.title || ''}</div>
-                        <div class="news-source"><i class="fa-regular fa-newspaper"></i> ${item.source?.name || config.name}</div>
-                    </div>
-                </a>`;
+                return `<a class="news-card" href="${item.link || '#'}" target="_blank" rel="noopener noreferrer">${safeImage ? `<img class="news-image" src="${safeImage}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div class="news-image"></div>'}<div class="news-content"><div class="news-title">${item.title || ''}</div><div class="news-source"><i class="fa-regular fa-newspaper"></i> ${item.source?.name || config.name}</div></div></a>`;
             }).join('');
         }
 
-        async function fetchNewsFromSupabase() {
-            const key = getNewsCacheKey();
-            const memory = newsMemoryCache.get(key);
-            if (memory && Date.now() - memory.time < NEWS_MEMORY_TTL && Array.isArray(memory.items) && memory.items.length) {
-                currentNewsItems = memory.items;
-                renderNewsItems();
-                return;
-            }
-
-            const persistent = getPersistentNewsCache(key);
-            if (persistent && persistent.length) {
-                currentNewsItems = persistent;
-                newsMemoryCache.set(key, { time: Date.now(), items: persistent });
-                renderNewsItems();
-                return;
-            }
-
-            showNewsLoading();
-            const params = new URLSearchParams({
-                select: 'items,updated_at',
-                competition_id: `eq.${currentLeagueId}`,
-                lang: `eq.${currentLang}`,
-                limit: '1'
-            });
-            const url = `${FEEDS_CONFIG.supabaseUrl}/rest/v1/${FEEDS_CONFIG.supabaseNewsTable}?${params.toString()}`;
-
+        function readNewsCache() {
             try {
-                const response = await fetch(url, {
-                    headers: {
-                        apikey: FEEDS_CONFIG.supabasePublishableKey,
-                        Authorization: `Bearer ${FEEDS_CONFIG.supabasePublishableKey}`,
-                        Accept: 'application/json'
-                    },
-                    cache: 'default'
-                });
-                if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
-                const rows = await response.json();
-                const row = Array.isArray(rows) ? rows[0] : null;
-                const items = row && Array.isArray(row.items) ? row.items : [];
-                if (!items.length) throw new Error('Aucun cache presse Supabase');
-
-                currentNewsItems = items.slice(0, 20);
-                newsMemoryCache.set(key, { time: Date.now(), items: currentNewsItems });
-                setPersistentNewsCache(key, currentNewsItems);
-                renderNewsItems();
-            } catch (err) {
-                // Ne jamais afficher « Aucun » pour la presse : on garde un état de chargement.
-                showNewsLoading();
-                console.warn('Cache presse Supabase indisponible:', err);
-            }
+                const cached = JSON.parse(localStorage.getItem(getNewsCacheKey()) || 'null');
+                if (!cached || !cached.timestamp || Date.now() - cached.timestamp >= NEWS_CACHE_TTL || !Array.isArray(cached.items) || !cached.items.length) return false;
+                currentNewsItems = cached.items; renderNewsItems(); return true;
+            } catch (_) { return false; }
         }
 
-        // Compatibilité : l'ancien nom peut encore être appelé par une partie du code,
-        // mais il ne lance plus aucune requête RSS côté navigateur.
-        async function fetchNews() {
-            return fetchNewsFromSupabase();
+        function writeNewsCache(items) {
+            try { localStorage.setItem(getNewsCacheKey(), JSON.stringify({ timestamp:Date.now(), items })); } catch (_) {}
+        }
+
+        async function fetchNews(force = false) {
+            if (!force && readNewsCache()) return;
+            showNewsLoading();
+            const hl = currentLang === 'ar' ? 'ar' : 'fr';
+            const ceid = currentLang === 'ar' ? 'MA:ar' : 'MA:fr';
+            const query = getNewsQueries()[0];
+            try {
+                const googleRssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=MA&ceid=${ceid}`;
+                const items = await fetchRSSItems(googleRssUrl, `news_${currentLeagueId}_${currentLang}`);
+                const seen = new Set();
+                currentNewsItems = (Array.isArray(items) ? items : []).filter(item => { const key=item.link || item.title; if(!key || seen.has(key)) return false; seen.add(key); return true; }).slice(0,20);
+                if (!currentNewsItems.length) { showNewsLoading(); return; }
+                writeNewsCache(currentNewsItems); renderNewsItems();
+            } catch (err) { showNewsLoading(); console.warn('Flux presse indisponible:', err); }
         }
 
         function toggleExpand(id) {
