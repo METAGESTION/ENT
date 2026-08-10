@@ -428,6 +428,24 @@
             color: var(--text-primary);
         }
 
+        .load-more-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+            padding-top: 0.25rem;
+        }
+
+        .load-more-wrap .btn-view-all {
+            padding: 0.55rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-surface);
+        }
+
+        .load-more-wrap .btn-view-all:hover {
+            background: var(--bg-surface-elevated);
+        }
+
         /* --- Carrousel Horizontal Multi-Plateformes --- */
         .carousel-wrapper {
             position: relative;
@@ -612,10 +630,28 @@
             color: var(--accent);
         }
 
-        .match-grid, .news-grid {
+        .match-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
             gap: 1rem;
+        }
+
+        /* Presse : carrousel horizontal défilable */
+        .news-grid {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x proximity;
+            padding: 0.25rem 0.15rem 0.75rem;
+            scrollbar-width: thin;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .news-grid::-webkit-scrollbar { height: 6px; }
+        .news-grid::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 999px;
         }
 
         .match-card {
@@ -676,16 +712,36 @@
         }
 
         .news-card {
+            flex: 0 0 280px;
+            width: 280px;
+            min-height: 245px;
             background: var(--bg-base);
             border-radius: var(--radius-md);
-            padding: 1.25rem;
+            overflow: hidden;
             text-decoration: none;
             color: var(--text-primary);
             border: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            transition: border-color 0.2s ease, background-color 0.2s ease;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+            scroll-snap-align: start;
+        }
+
+        .news-card:hover { transform: translateY(-2px); }
+
+        .news-image {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            background: var(--bg-surface-elevated);
+            display: block;
+        }
+
+        .news-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            padding: 0.8rem 0.9rem 0.9rem;
         }
 
         .news-card:hover {
@@ -1502,6 +1558,51 @@
                 transform: none;
             }
         }
+
+        @media (max-width: 640px) {
+            .news-card { flex-basis: 250px; width: 250px; min-height: 225px; }
+            .news-image { height: 125px; }
+        }
+    
+        /* Presse : carrousel horizontal rapide */
+        .news-grid {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            gap: 1rem;
+            padding: 0.35rem 0.15rem 0.75rem;
+            scroll-behavior: smooth;
+            scroll-snap-type: x mandatory;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-highlight) transparent;
+        }
+        .news-grid::-webkit-scrollbar { height: 5px; }
+        .news-grid::-webkit-scrollbar-thumb { background: var(--border-highlight); border-radius: 99px; }
+        .news-card {
+            flex: 0 0 290px !important;
+            width: 290px !important;
+            min-height: 245px;
+            scroll-snap-align: start;
+            overflow: hidden;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .news-card:hover { transform: translateY(-3px); }
+        .news-image { height: 150px !important; object-fit: cover; display: block; }
+        .news-loading {
+            flex: 1 0 100%; min-height: 220px; display:flex; align-items:center; justify-content:center;
+            gap:.65rem; color:var(--text-secondary); font-size:.9rem;
+        }
+        .news-loading-spinner {
+            width:22px; height:22px; border:2px solid var(--border-color);
+            border-top-color:var(--accent); border-radius:50%; animation: newsSpin .7s linear infinite;
+        }
+        @keyframes newsSpin { to { transform:rotate(360deg); } }
+        @media (max-width:640px) {
+            .news-card { flex-basis: 270px !important; width:270px !important; min-height:230px; }
+            .news-image { height:135px !important; }
+        }
     </style>
 </head>
 <body>
@@ -1554,16 +1655,12 @@
 
     <div class="container">
 
-        <!-- 1. Section Fil de Posts Multi-Réseaux Défilable -->
+        <!-- 1. Section Presse -->
         <section class="section-block">
             <div class="section-header">
-                <h2 class="section-title"><i class="fa-solid fa-share-nodes"></i> <span id="txt-posts-title">Posts & Flux Réseaux (Insta, TikTok, FB, X)</span></h2>
+                <h2 class="section-title"><i class="fa-regular fa-newspaper"></i> <span id="txt-news-title">Presse</span></h2>
             </div>
-            <div class="carousel-wrapper">
-                <button class="carousel-btn left" onclick="scrollCarousel(-300)"><i class="fa-solid fa-chevron-left"></i></button>
-                <div class="posts-carousel-container" id="posts-list"></div>
-                <button class="carousel-btn right" onclick="scrollCarousel(300)"><i class="fa-solid fa-chevron-right"></i></button>
-            </div>
+            <div class="news-grid" id="news-list"></div>
         </section>
 
         <!-- 2. Section Direct -->
@@ -1599,7 +1696,6 @@
         <section class="section-block">
             <div class="section-header">
                 <h2 class="section-title"><i class="fa-solid fa-list-ol"></i> <span id="txt-standings-title">Classement</span></h2>
-                <button class="btn-view-all" id="btn-standings-expand" onclick="toggleExpand('standings-body')">Voir tout</button>
             </div>
             <table class="standings-table">
                 <thead>
@@ -1612,16 +1708,12 @@
                 </thead>
                 <tbody id="standings-body"></tbody>
             </table>
+            <div class="load-more-wrap">
+                <button class="btn-view-all" id="btn-standings-expand" onclick="toggleStandingsMore()">Voir 10 de plus</button>
+            </div>
         </section>
 
-        <!-- 6. Section Presse -->
-        <section class="section-block">
-            <div class="section-header">
-                <h2 class="section-title"><i class="fa-regular fa-newspaper"></i> <span id="txt-news-title">Presse</span></h2>
-                <button class="btn-view-all" id="btn-news-expand" onclick="toggleExpand('news-list')">Voir tout</button>
-            </div>
-            <div class="news-grid" id="news-list"></div>
-        </section>
+
 
     </div>
 
@@ -1641,7 +1733,6 @@
                 langText: "العربية",
                 liveTag: "Direct",
                 liveTitle: "En cours",
-                postsTitle: "Posts & Flux Réseaux (Insta, TikTok, FB, X)",
                 upcomingTitle: "Calendrier",
                 pastTitle: "Résultats",
                 standingsTitle: "Classement",
@@ -1677,7 +1768,6 @@
                 langText: "Français",
                 liveTag: "مباشر",
                 liveTitle: "المباريات الحالية",
-                postsTitle: "منشورات وسائل التواصل (انستغرام, تيك توك, فيسبوك)",
                 upcomingTitle: "جدول المباريات",
                 pastTitle: "النتائج",
                 standingsTitle: "الترتيب",
@@ -1752,7 +1842,6 @@
             document.getElementById('smart-search-input').placeholder = t.searchPlaceholder;
             document.getElementById('txt-live-tag').innerText = t.liveTag;
             document.getElementById('txt-live-title').innerText = t.liveTitle;
-            document.getElementById('txt-posts-title').innerText = t.postsTitle;
             document.getElementById('txt-upcoming-title').innerText = t.upcomingTitle;
             document.getElementById('txt-past-title').innerText = t.pastTitle;
             document.getElementById('txt-standings-title').innerText = t.standingsTitle;
@@ -1761,18 +1850,13 @@
             document.getElementById('btn-upcoming-expand').innerText = t.viewAll;
             document.getElementById('btn-past-expand').innerText = t.viewAll;
             document.getElementById('btn-standings-expand').innerText = t.viewAll;
-            document.getElementById('btn-news-expand').innerText = t.viewAll;
 
             document.getElementById('th-team').innerText = t.thTeam;
             document.getElementById('th-played').innerText = t.thPlayed;
             document.getElementById('th-pts').innerText = t.thPts;
         }
 
-        function scrollCarousel(offset) {
-            const container = document.getElementById('posts-list');
-            const direction = currentLang === 'ar' ? -offset : offset;
-            container.scrollBy({ left: direction, behavior: 'smooth' });
-        }
+
 
         function openModal() {
             document.getElementById('detail-modal').classList.add('active');
@@ -2039,91 +2123,402 @@
             }
         });
 
-        function getCurrentQuery() {
-            const activeBtn = document.querySelector('.comp-btn.active');
-            if (!activeBtn) return 'botola';
-            return currentLang === 'ar' ? activeBtn.getAttribute('data-q-ar') : activeBtn.getAttribute('data-q-fr');
+        /* =========================================================
+           CONFIGURATION CENTRALE DES FLUX — À MODIFIER UNIQUEMENT ICI
+           ---------------------------------------------------------
+           Tous les flux des compétitions sont centralisés ici.
+           Les IDs des boutons de compétition restent inchangés.
+        ========================================================= */
+
+        const FEEDS_CONFIG = {
+            apiBase: 'https://www.thesportsdb.com/api/v1/json/123/',
+            supabaseUrl: 'https://ygvttaydgenzdmbsykfn.supabase.co',
+            supabasePublishableKey: 'sb_publishable_AzhjMaP1tzKYdyz01Tcmig_cUk44aNL',
+            supabaseNewsTable: 'news_cache',
+            requestTimeoutMs: 4500,
+            cacheDurationMs: 10 * 60 * 1000,
+
+            competitions: {
+                '4998': {
+                    name: 'Botola Pro',
+                    query: { fr: 'botola', ar: 'البطولة الوطنية الاحترافية' },
+                    postsSuffix: 'football players OR transfer',
+                    newsQueries: { fr: ['Botola Pro', 'Botola championnat marocain', 'Botola football Maroc'], ar: ['البطولة الاحترافية المغربية', 'الدوري المغربي', 'أخبار البطولة المغربية'] }
+                },
+                '4334': {
+                    name: 'Ligue 1',
+                    query: { fr: 'Ligue 1', ar: 'الدوري الفرنسي' },
+                    postsSuffix: 'football players OR transfer',
+                    newsQueries: { fr: ['Ligue 1 football France', 'Ligue 1 actualités football', 'Ligue 1 mercato'], ar: ['الدوري الفرنسي كرة القدم', 'أخبار الدوري الفرنسي'] }
+                },
+                '4335': {
+                    name: 'LaLiga',
+                    query: { fr: 'LaLiga', ar: 'الدوري الإسباني' },
+                    postsSuffix: 'football players OR transfer',
+                    newsQueries: { fr: ['LaLiga football Espagne', 'LaLiga actualités', 'Liga espagnole football'], ar: ['الدوري الإسباني كرة القدم', 'أخبار الدوري الإسباني'] }
+                },
+                '4480': {
+                    name: 'UEFA Champions League',
+                    query: { fr: 'UEFA Champions League', ar: 'دوري أبطال أوروبا' },
+                    postsSuffix: 'football players OR transfer',
+                    newsQueries: { fr: ['UEFA Champions League', 'Ligue des champions football', 'Champions League actualités'], ar: ['دوري أبطال أوروبا', 'أخبار دوري أبطال أوروبا'] }
+                },
+                '4429': {
+                    name: 'Coupe du Monde',
+                    query: { fr: 'Coupe du Monde', ar: 'كأس العالم' },
+                    postsSuffix: 'football players OR transfer',
+                    newsQueries: { fr: ['Coupe du Monde 2026 football', 'Mondial 2026 actualités', 'FIFA World Cup 2026'], ar: ['كأس العالم 2026 كرة القدم', 'أخبار كأس العالم 2026'] },
+                    standingsMode: 'worldCupFinal2026',
+                    season: '2026'
+                }
+            }
+        };
+
+        const WORLD_CUP_FINAL_2026 = [
+            { en: 'Spain', fr: 'Espagne', played: 8, wins: 7, draws: 1, losses: 0, gd: 13, points: 22 },
+            { en: 'Argentina', fr: 'Argentine', played: 8, wins: 7, draws: 0, losses: 1, gd: 11, points: 21 },
+            { en: 'England', fr: 'Angleterre', played: 8, wins: 6, draws: 1, losses: 1, gd: 8, points: 19 },
+            { en: 'France', fr: 'France', played: 8, wins: 6, draws: 0, losses: 2, gd: 10, points: 18 },
+            { en: 'Norway', fr: 'Norvège', played: 6, wins: 4, draws: 0, losses: 2, gd: 2, points: 12 },
+            { en: 'Belgium', fr: 'Belgique', played: 6, wins: 3, draws: 2, losses: 1, gd: 7, points: 11 },
+            { en: 'Morocco', fr: 'Maroc', played: 6, wins: 3, draws: 2, losses: 1, gd: 4, points: 11 },
+            { en: 'Switzerland', fr: 'Suisse', played: 6, wins: 3, draws: 2, losses: 1, gd: 4, points: 11 },
+            { en: 'Mexico', fr: 'Mexique', played: 5, wins: 4, draws: 0, losses: 1, gd: 7, points: 12 },
+            { en: 'Colombia', fr: 'Colombie', played: 5, wins: 3, draws: 2, losses: 0, gd: 4, points: 11 },
+            { en: 'Brazil', fr: 'Brésil', played: 5, wins: 3, draws: 1, losses: 1, gd: 6, points: 10 },
+            { en: 'United States', fr: 'États-Unis', played: 5, wins: 3, draws: 0, losses: 2, gd: 3, points: 9 },
+            { en: 'Portugal', fr: 'Portugal', played: 5, wins: 2, draws: 2, losses: 1, gd: 2, points: 8 },
+            { en: 'Canada', fr: 'Canada', played: 5, wins: 2, draws: 1, losses: 2, gd: 3, points: 7 },
+            { en: 'Egypt', fr: 'Égypte', played: 5, wins: 1, draws: 3, losses: 1, gd: 1, points: 6 },
+            { en: 'Paraguay', fr: 'Paraguay', played: 5, wins: 1, draws: 2, losses: 2, gd: -3, points: 5 },
+            { en: 'Netherlands', fr: 'Pays-Bas', played: 4, wins: 2, draws: 2, losses: 0, gd: 6, points: 8 },
+            { en: 'Germany', fr: 'Allemagne', played: 4, wins: 2, draws: 1, losses: 1, gd: 6, points: 7 },
+            { en: 'Ivory Coast', fr: 'Côte d’Ivoire', played: 4, wins: 2, draws: 0, losses: 2, gd: 1, points: 6 },
+            { en: 'Croatia', fr: 'Croatie', played: 4, wins: 2, draws: 0, losses: 2, gd: -1, points: 6 },
+            { en: 'Japan', fr: 'Japon', played: 4, wins: 1, draws: 2, losses: 1, gd: 3, points: 5 },
+            { en: 'Australia', fr: 'Australie', played: 4, wins: 1, draws: 2, losses: 1, gd: 0, points: 5 },
+            { en: 'DR Congo', fr: 'RD Congo', played: 4, wins: 1, draws: 1, losses: 2, gd: 0, points: 4 },
+            { en: 'Ghana', fr: 'Ghana', played: 4, wins: 1, draws: 1, losses: 2, gd: -1, points: 4 },
+            { en: 'Ecuador', fr: 'Équateur', played: 4, wins: 1, draws: 1, losses: 2, gd: -2, points: 4 },
+            { en: 'South Africa', fr: 'Afrique du Sud', played: 4, wins: 1, draws: 1, losses: 2, gd: -2, points: 4 },
+            { en: 'Sweden', fr: 'Suède', played: 4, wins: 1, draws: 1, losses: 2, gd: -3, points: 4 },
+            { en: 'Austria', fr: 'Autriche', played: 4, wins: 1, draws: 1, losses: 2, gd: -3, points: 4 },
+            { en: 'Bosnia and Herzegovina', fr: 'Bosnie-Herzégovine', played: 4, wins: 1, draws: 1, losses: 2, gd: -3, points: 4 },
+            { en: 'Algeria', fr: 'Algérie', played: 4, wins: 1, draws: 1, losses: 2, gd: -4, points: 4 },
+            { en: 'Senegal', fr: 'Sénégal', played: 4, wins: 1, draws: 0, losses: 3, gd: 1, points: 3 },
+            { en: 'Cape Verde', fr: 'Cap-Vert', played: 4, wins: 0, draws: 3, losses: 1, gd: -1, points: 3 },
+            { en: 'Iran', fr: 'Iran', played: 3, wins: 0, draws: 3, losses: 0, gd: 0, points: 3 },
+            { en: 'South Korea', fr: 'Corée du Sud', played: 3, wins: 1, draws: 0, losses: 2, gd: -1, points: 3 },
+            { en: 'Turkey', fr: 'Turquie', played: 3, wins: 1, draws: 0, losses: 2, gd: -2, points: 3 },
+            { en: 'Scotland', fr: 'Écosse', played: 3, wins: 1, draws: 0, losses: 2, gd: -3, points: 3 },
+            { en: 'Uruguay', fr: 'Uruguay', played: 3, wins: 0, draws: 2, losses: 1, gd: -1, points: 2 },
+            { en: 'Saudi Arabia', fr: 'Arabie saoudite', played: 3, wins: 0, draws: 2, losses: 1, gd: -4, points: 2 },
+            { en: 'Czech Republic', fr: 'Tchéquie', played: 3, wins: 0, draws: 1, losses: 2, gd: -4, points: 1 },
+            { en: 'New Zealand', fr: 'Nouvelle-Zélande', played: 3, wins: 0, draws: 1, losses: 2, gd: -6, points: 1 },
+            { en: 'Qatar', fr: 'Qatar', played: 3, wins: 0, draws: 1, losses: 2, gd: -8, points: 1 },
+            { en: 'Curacao', fr: 'Curaçao', played: 3, wins: 0, draws: 1, losses: 2, gd: -8, points: 1 },
+            { en: 'Panama', fr: 'Panama', played: 3, wins: 0, draws: 0, losses: 3, gd: -4, points: 0 },
+            { en: 'Jordan', fr: 'Jordanie', played: 3, wins: 0, draws: 0, losses: 3, gd: -5, points: 0 },
+            { en: 'Uzbekistan', fr: 'Ouzbékistan', played: 3, wins: 0, draws: 0, losses: 3, gd: -6, points: 0 },
+            { en: 'Haiti', fr: 'Haïti', played: 3, wins: 0, draws: 0, losses: 3, gd: -6, points: 0 },
+            { en: 'Tunisia', fr: 'Tunisie', played: 3, wins: 0, draws: 0, losses: 3, gd: -10, points: 0 },
+            { en: 'Iraq', fr: 'Irak', played: 3, wins: 0, draws: 0, losses: 3, gd: -11, points: 0 },
+        ];
+
+        function getCurrentFeedConfig() {
+            return FEEDS_CONFIG.competitions[currentLeagueId] || FEEDS_CONFIG.competitions['4998'];
         }
 
-        /* --- Flux Multi-Réseaux Sociaux (Instagram, TikTok, Facebook, Twitter) --- */
-        async function fetchRealPostsData() {
-            const container = document.getElementById('posts-list');
-            const t = i18n[currentLang];
-            const query = getCurrentQuery() + " football players OR transfer";
+        function getCurrentQuery() {
+            const config = getCurrentFeedConfig();
+            return config.query[currentLang] || config.query.fr;
+        }
 
-            const hl = currentLang === 'ar' ? 'ar' : 'fr';
-            const ceid = currentLang === 'ar' ? 'MA:ar' : 'MA:fr';
-            const rssUrl = encodeURIComponent(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${hl}&gl=MA&ceid=${ceid}`);
-
-            const platforms = [
-                { type: 'instagram', icon: 'fa-brands fa-instagram', handleSuffix: '_official' },
-                { type: 'tiktok', icon: 'fa-brands fa-tiktok', handleSuffix: '.tok' },
-                { type: 'facebook', icon: 'fa-brands fa-facebook', handleSuffix: '_fb' },
-                { type: 'twitter', icon: 'fa-brands fa-x-twitter', handleSuffix: '_x' }
-            ];
-
+        async function fetchJson(url, options = {}) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), FEEDS_CONFIG.requestTimeoutMs);
             try {
-                const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
-                const data = await res.json();
-
-                if (data.status === 'ok' && data.items && data.items.length > 0) {
-                    container.innerHTML = data.items.map((item, idx) => {
-                        const platform = platforms[idx % platforms.length];
-                        const author = item.source?.name || (currentLang === 'ar' ? 'مصدر رياضي' : 'Source Sportive');
-                        const handle = '@' + author.replace(/[^a-zA-Z0-9]/g, '').toLowerCase() + platform.handleSuffix;
-                        const initial = author.charAt(0).toUpperCase();
-
-                        return `
-                            <div class="post-card">
-                                <div class="post-header">
-                                    <div class="post-author-wrapper">
-                                        <div class="post-avatar">${initial}</div>
-                                        <div class="post-author-info">
-                                            <div class="post-author-name">${author} <i class="fa-solid fa-circle-check verified-badge"></i></div>
-                                            <div class="post-handle">${handle}</div>
-                                        </div>
-                                    </div>
-                                    <i class="${platform.icon} post-platform-icon ${platform.type}"></i>
-                                </div>
-                                <a href="${item.link}" target="_blank" class="post-body">
-                                    ${item.title}
-                                </a>
-                                <div class="post-actions">
-                                    <button class="post-action-btn"><i class="fa-regular fa-heart"></i> ${Math.floor(Math.random() * 1000) + 50}</button>
-                                    <button class="post-action-btn"><i class="fa-regular fa-comment"></i> ${Math.floor(Math.random() * 100) + 1}</button>
-                                    <button class="post-action-btn"><i class="fa-solid fa-share"></i></button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                } else {
-                    container.innerHTML = `<div class="status-msg">${t.noPosts}</div>`;
-                }
-            } catch (err) {
-                container.innerHTML = `<div class="status-msg">${t.noPosts}</div>`;
+                const response = await fetch(url, { ...options, signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } finally {
+                clearTimeout(timer);
             }
         }
 
-        /* --- RESTAURATION DES FONCTIONS DE RENDU MANQUANTES --- */
+        function getCache(key) {
+            try {
+                const raw = localStorage.getItem('sportmaroc_cache_' + key);
+                if (!raw) return null;
+                const item = JSON.parse(raw);
+                if (Date.now() - item.time > FEEDS_CONFIG.cacheDurationMs) return null;
+                return item.data;
+            } catch (_) { return null; }
+        }
+
+        function setCache(key, data) {
+            try { localStorage.setItem('sportmaroc_cache_' + key, JSON.stringify({ time: Date.now(), data })); } catch (_) {}
+        }
+
+        function formatEventDate(event) {
+            const raw = event.strTimestamp || event.dateEventLocal || event.dateEvent;
+            if (!raw) return event.strTimeLocal || event.strTime || '-';
+            const date = new Date(raw);
+            if (Number.isNaN(date.getTime())) return `${event.dateEvent || ''} ${event.strTime || ''}`.trim();
+            return date.toLocaleString(currentLang === 'ar' ? 'ar-MA' : 'fr-FR', {
+                day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function eventScore(event) {
+            const home = event.intHomeScore ?? '';
+            const away = event.intAwayScore ?? '';
+            return `${home} - ${away}`;
+        }
+
+        function renderMatchCard(event, mode = 'normal') {
+            const status = event.strStatus || '';
+            const isLive = mode === 'live' || /live|progress|half|ht|1st|2nd/i.test(status);
+            const score = event.intHomeScore != null || event.intAwayScore != null
+                ? eventScore(event)
+                : (event.strTimeLocal || event.strTime || '-');
+
+            return `
+                <div class="match-card">
+                    <div class="match-date">${isLive ? '● LIVE · ' : ''}${formatEventDate(event)}</div>
+                    <div class="match-teams">
+                        <div class="team">${event.strHomeTeam || '-'}</div>
+                        <div class="score-box">${score}</div>
+                        <div class="team right">${event.strAwayTeam || '-'}</div>
+                    </div>
+                </div>
+            `;
+        }
 
         async function fetchLiveMatches() {
-            document.getElementById('live-list').innerHTML = `<div class="status-msg">${i18n[currentLang].noLive}</div>`;
+            const container = document.getElementById('live-list');
+            const t = i18n[currentLang];
+            const today = new Date().toISOString().slice(0, 10);
+            try {
+                const url = `${FEEDS_CONFIG.apiBase}eventsday.php?d=${today}&s=Soccer&l=${encodeURIComponent(currentLeagueId)}`;
+                const data = await fetchJson(url);
+                const events = Array.isArray(data.events) ? data.events : [];
+                const live = events.filter(e => {
+                    const status = `${e.strStatus || ''} ${e.strProgress || ''}`.toLowerCase();
+                    return /live|progress|half|ht|1st|2nd|extra|pen/i.test(status);
+                });
+                container.innerHTML = live.length
+                    ? live.map(e => renderMatchCard(e, 'live')).join('')
+                    : `<div class="status-msg">${t.noLive}</div>`;
+            } catch (err) {
+                container.innerHTML = `<div class="status-msg">${t.noLive}</div>`;
+                console.warn('Flux live indisponible:', err);
+            }
         }
 
         async function fetchUpcomingMatches() {
-            document.getElementById('upcoming-list').innerHTML = `<div class="status-msg">${i18n[currentLang].noMatchesNext}</div>`;
+            const container = document.getElementById('upcoming-list');
+            const t = i18n[currentLang];
+            try {
+                const data = await fetchJson(`${FEEDS_CONFIG.apiBase}eventsnextleague.php?id=${encodeURIComponent(currentLeagueId)}`);
+                const events = Array.isArray(data.events) ? data.events : [];
+                container.innerHTML = events.length
+                    ? events.map(e => renderMatchCard(e)).join('')
+                    : `<div class="status-msg">${t.noMatchesNext}</div>`;
+            } catch (err) {
+                container.innerHTML = `<div class="status-msg">${t.noMatchesNext}</div>`;
+                console.warn('Flux calendrier indisponible:', err);
+            }
         }
 
         async function fetchPastMatches() {
-            document.getElementById('past-list').innerHTML = `<div class="status-msg">${i18n[currentLang].noMatchesPast}</div>`;
+            const container = document.getElementById('past-list');
+            const t = i18n[currentLang];
+            try {
+                const data = await fetchJson(`${FEEDS_CONFIG.apiBase}eventspastleague.php?id=${encodeURIComponent(currentLeagueId)}`);
+                const events = Array.isArray(data.events) ? data.events : [];
+                container.innerHTML = events.length
+                    ? events.slice(0, 20).map(e => renderMatchCard(e)).join('')
+                    : `<div class="status-msg">${t.noMatchesPast}</div>`;
+            } catch (err) {
+                container.innerHTML = `<div class="status-msg">${t.noMatchesPast}</div>`;
+                console.warn('Flux résultats indisponible:', err);
+            }
+        }
+
+        let visibleStandingsCount = 10;
+
+        function renderWorldCupStandings() {
+            const body = document.getElementById('standings-body');
+            const btn = document.getElementById('btn-standings-expand');
+            const items = WORLD_CUP_FINAL_2026.slice(0, visibleStandingsCount);
+            body.innerHTML = items.map((team, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${currentLang === 'ar' ? team.en : team.fr}</td>
+                    <td>${team.played}</td>
+                    <td>${team.points}</td>
+                </tr>
+            `).join('');
+            const hasMore = visibleStandingsCount < WORLD_CUP_FINAL_2026.length;
+            btn.style.display = hasMore ? '' : 'none';
+            btn.textContent = currentLang === 'ar' ? 'عرض 10 أخرى' : 'Voir 10 de plus';
+        }
+
+        function toggleStandingsMore() {
+            const config = getCurrentFeedConfig();
+            if (config.standingsMode === 'worldCupFinal2026') {
+                visibleStandingsCount = Math.min(visibleStandingsCount + 10, WORLD_CUP_FINAL_2026.length);
+                renderWorldCupStandings();
+                return;
+            }
+            toggleExpand('standings-body');
         }
 
         async function fetchStandings() {
-            document.getElementById('standings-body').innerHTML = `<tr><td colspan="4" class="status-msg">${i18n[currentLang].noStandings}</td></tr>`;
+            const body = document.getElementById('standings-body');
+            const t = i18n[currentLang];
+            const config = getCurrentFeedConfig();
+
+            // La Coupe du Monde n'est pas une ligue classique : l'endpoint
+            // lookuptable.php peut renvoyer un tableau incohérent. On utilise
+            // ici le classement final 2026 calculé selon la méthode FIFA.
+            if (config.standingsMode === 'worldCupFinal2026') {
+                visibleStandingsCount = 10;
+                renderWorldCupStandings();
+                return;
+            }
+
+            try {
+                const data = await fetchJson(`${FEEDS_CONFIG.apiBase}lookuptable.php?l=${encodeURIComponent(currentLeagueId)}`);
+                const table = Array.isArray(data.table) ? data.table : [];
+                if (!table.length) throw new Error('Classement vide');
+                body.innerHTML = table.map((team, index) => `
+                    <tr>
+                        <td>${team.intRank || index + 1}</td>
+                        <td>${team.strTeam || team.name || '-'}</td>
+                        <td>${team.intPlayed ?? team.played ?? '-'}</td>
+                        <td>${team.intPoints ?? team.points ?? '-'}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                body.innerHTML = `<tr><td colspan="4" class="status-msg">${t.noStandings}</td></tr>`;
+                console.warn('Flux classement indisponible:', err);
+            }
         }
 
+        // Presse centralisée sur Supabase : le navigateur ne contacte PLUS les flux RSS.
+        // La fonction Edge Supabase « refresh-news » met à jour news_cache toutes les 10 minutes.
+        let currentNewsItems = [];
+        const NEWS_MEMORY_TTL = 10 * 60 * 1000;
+        const newsMemoryCache = new Map();
+        const NEWS_STORAGE_PREFIX = 'sportmaroc_supabase_news_';
+
+        function getNewsCacheKey() {
+            return currentLeagueId + '_' + currentLang;
+        }
+
+        function getPersistentNewsCache(key) {
+            try {
+                const raw = localStorage.getItem(NEWS_STORAGE_PREFIX + key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.time || !Array.isArray(parsed.items)) return null;
+                if (Date.now() - parsed.time >= NEWS_MEMORY_TTL) return null;
+                return parsed.items;
+            } catch (_) { return null; }
+        }
+
+        function setPersistentNewsCache(key, items) {
+            try {
+                localStorage.setItem(NEWS_STORAGE_PREFIX + key, JSON.stringify({ time: Date.now(), items }));
+            } catch (_) {}
+        }
+
+        function showNewsLoading() {
+            document.getElementById('news-list').innerHTML = `
+                <div class="news-loading"><span class="news-loading-spinner"></span><span>${currentLang === 'ar' ? 'جاري تحميل الصحافة...' : 'Chargement de la presse...'}</span></div>`;
+        }
+
+        function getNewsQueries() {
+            const config = getCurrentFeedConfig();
+            const queries = config.newsQueries && config.newsQueries[currentLang];
+            return (queries && queries.length) ? queries : [getCurrentQuery() + ' football'];
+        }
+
+        function renderNewsItems() {
+            const container = document.getElementById('news-list');
+            const config = getCurrentFeedConfig();
+            if (!currentNewsItems.length) { showNewsLoading(); return; }
+            container.innerHTML = currentNewsItems.map(item => {
+                const image = item.thumbnail || item.enclosure?.link || item.media?.content?.url || '';
+                const safeImage = image ? image.replace(/"/g, '&quot;') : '';
+                return `<a class="news-card" href="${item.link || '#'}" target="_blank" rel="noopener noreferrer">
+                    ${safeImage ? `<img class="news-image" src="${safeImage}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div class="news-image"></div>'}
+                    <div class="news-content">
+                        <div class="news-title">${item.title || ''}</div>
+                        <div class="news-source"><i class="fa-regular fa-newspaper"></i> ${item.source?.name || config.name}</div>
+                    </div>
+                </a>`;
+            }).join('');
+        }
+
+        async function fetchNewsFromSupabase() {
+            const key = getNewsCacheKey();
+            const memory = newsMemoryCache.get(key);
+            if (memory && Date.now() - memory.time < NEWS_MEMORY_TTL && Array.isArray(memory.items) && memory.items.length) {
+                currentNewsItems = memory.items;
+                renderNewsItems();
+                return;
+            }
+
+            const persistent = getPersistentNewsCache(key);
+            if (persistent && persistent.length) {
+                currentNewsItems = persistent;
+                newsMemoryCache.set(key, { time: Date.now(), items: persistent });
+                renderNewsItems();
+                return;
+            }
+
+            showNewsLoading();
+            const params = new URLSearchParams({
+                select: 'items,updated_at',
+                competition_id: `eq.${currentLeagueId}`,
+                lang: `eq.${currentLang}`,
+                limit: '1'
+            });
+            const url = `${FEEDS_CONFIG.supabaseUrl}/rest/v1/${FEEDS_CONFIG.supabaseNewsTable}?${params.toString()}`;
+
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        apikey: FEEDS_CONFIG.supabasePublishableKey,
+                        Authorization: `Bearer ${FEEDS_CONFIG.supabasePublishableKey}`,
+                        Accept: 'application/json'
+                    },
+                    cache: 'default'
+                });
+                if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
+                const rows = await response.json();
+                const row = Array.isArray(rows) ? rows[0] : null;
+                const items = row && Array.isArray(row.items) ? row.items : [];
+                if (!items.length) throw new Error('Aucun cache presse Supabase');
+
+                currentNewsItems = items.slice(0, 20);
+                newsMemoryCache.set(key, { time: Date.now(), items: currentNewsItems });
+                setPersistentNewsCache(key, currentNewsItems);
+                renderNewsItems();
+            } catch (err) {
+                // Ne jamais afficher « Aucun » pour la presse : on garde un état de chargement.
+                showNewsLoading();
+                console.warn('Cache presse Supabase indisponible:', err);
+            }
+        }
+
+        // Compatibilité : l'ancien nom peut encore être appelé par une partie du code,
+        // mais il ne lance plus aucune requête RSS côté navigateur.
         async function fetchNews() {
-            document.getElementById('news-list').innerHTML = `<div class="status-msg">${i18n[currentLang].noNews}</div>`;
+            return fetchNewsFromSupabase();
         }
 
         function toggleExpand(id) {
@@ -2139,20 +2534,30 @@
             document.querySelectorAll('.comp-btn').forEach(btn => btn.classList.remove('active'));
             btnElement.classList.add('active');
             currentLeagueId = id;
+            visibleStandingsCount = 10;
             refreshAllData();
         }
 
         async function refreshAllData() {
             showLoader();
-            await Promise.allSettled([
-                fetchRealPostsData(),
+
+            // Les données principales ne sont plus bloquées par la presse/RSS.
+            const primary = Promise.allSettled([
                 fetchLiveMatches(),
                 fetchUpcomingMatches(),
                 fetchPastMatches(),
-                fetchStandings(),
-                fetchNews()
+                fetchStandings()
+            ]);
+
+            // On affiche rapidement l'interface même si une API externe ralentit.
+            await Promise.race([
+                primary,
+                new Promise(resolve => setTimeout(resolve, 900))
             ]);
             hideLoader();
+
+            // La presse est indépendante des autres flux et utilise un cache de 10 min.
+            fetchNews(false);
         }
 
         window.addEventListener('DOMContentLoaded', () => {
